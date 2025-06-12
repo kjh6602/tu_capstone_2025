@@ -1,5 +1,7 @@
 from rest_framework import serializers
 from .models import Post, PostImage, Comment
+from rest_framework import generics, permissions
+from .models import Post
 
 
 class PostImageSerializer(serializers.ModelSerializer):
@@ -59,3 +61,4 @@ class PostSerializer(serializers.ModelSerializer):
         if request and request.user.is_authenticated:
             return obj.likes.filter(id=request.user.id).exists()
         return False
+

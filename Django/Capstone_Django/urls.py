@@ -27,7 +27,7 @@ urlpatterns = [
     path("", include("blog.urls")),
     path("blog/api/posts/", include("blog.urls")),
     path('palette/', include('palette.urls')),
-
+    path('colorai/', include('colorai.urls')),
     # JWT 기반 인증
     path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/logout/", TokenBlacklistView.as_view(), name="logout"),

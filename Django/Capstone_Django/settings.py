@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'blog',
     'accounts',
     'palette',
+    'colorai',
     'corsheaders',
 ]
 

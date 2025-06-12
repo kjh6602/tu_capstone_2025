@@ -2,7 +2,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from . import views
-from .views import PostViewSet, post_list, api_root, PostDetailView
+from .views import PostViewSet, post_list, api_root, PostDetailView, MyPostsView,MyLikedPostsView
 from rest_framework.routers import DefaultRouter
 from django.http import JsonResponse
 
@@ -43,6 +43,9 @@ urlpatterns = [
         PostViewSet.as_view({"post": "like"}),
         name="post-like",
     ),
+
+    path("api/my-posts/", MyPostsView.as_view(), name="my-posts"),
+    path("api/my-likes/", MyLikedPostsView.as_view(), name="my-likes"),
 ]
 
 if settings.DEBUG:

@@ -173,3 +173,20 @@ class CommentRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Comment.objects.all()
     serializer_class = CommentSerializer
     permission_classes = [IsOwnerOrReadOnly]
+
+class MyPostsView(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = PostSerializer
+
+    def get_queryset(self):
+        # 내가 작성한 글만
+        return Post.objects.filter(author=self.request.user).order_by("-created_at")
+
+
+class MyLikedPostsView(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = PostSerializer
+
+    def get_queryset(self):
+        # 내가 좋아요 누른 글들
+        return Post.objects.filter(likes=self.request.user).order_by("-created_at")

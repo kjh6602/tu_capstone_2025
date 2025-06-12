@@ -247,6 +247,45 @@ class PaletteCollectionView(APIView):
 
         return Response(results, status=status.HTTP_200_OK)
 
+    def delete(self, request, *args, **kwargs):
+        """
+        - 요청 예시 (React):
+            axiosInstance.delete('/palette/api/collection/', { data: { palette_id: id } })
+        - 기능: 해당 유저의 컬렉션에서 팔레트를 삭제(저장 취소)
+        """
+        palette_id = request.data.get('palette_id')
+        user = request.user
+
+        if not palette_id:
+            return Response(
+                {"error": "palette_id is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            palette = Palette.objects.get(pk=palette_id)
+        except Palette.DoesNotExist:
+            return Response(
+                {"error": "Palette not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # 컬렉션에 실제로 추가되어 있었는지 확인
+        try:
+            collection_item = PaletteCollection.objects.get(palette=palette, user=user)
+        except PaletteCollection.DoesNotExist:
+            return Response(
+                {"error": "Not in your collection"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        collection_item.delete()
+        return Response({
+            "palette_id": palette.id,
+            "user_id": user.id,
+            "message": "Removed from collection"
+        }, status=status.HTTP_200_OK)
+
 class PaletteStatusView(APIView):
     permission_classes = [AllowAny]  # 로그인 상태를 꼭 확인하고 싶다면 IsAuthenticated
 

@@ -33,3 +33,20 @@ class SignupSerializer(serializers.ModelSerializer):
         user.set_password(validated_data['password'])
         user.save()
         return user
+
+class UserSerializer(serializers.ModelSerializer):
+    followers_count = serializers.IntegerField(source="followers.count", read_only=True)
+    followings_count = serializers.IntegerField(source="followings.count", read_only=True)
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "username",
+            "email",
+            "nickname",
+            "tell",
+            "followers_count",
+            "followings_count",
+        ]
+        read_only_fields = ["id", "username", "email", "followers_count", "followings_count"]

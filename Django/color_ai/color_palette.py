@@ -3,7 +3,7 @@ import itertools
 import numpy as np
 import random
 import math
-from util import rgb2lab, distance
+from .util import rgb2lab, distance
 
 def sample_bins(img_pixel_cnt, bin_cnt=16):
 	bin_range = 256 // bin_cnt # the pixel range each bin contain

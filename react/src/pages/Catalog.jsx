@@ -87,7 +87,7 @@ const App = () => {
           padding: 0.5rem;
           border: none;
           background-color: #333;
-          color: #fff;
+          color: #ffffff;
           border-radius: 4px;
           cursor: pointer;
           width: 100%;
@@ -97,7 +97,7 @@ const App = () => {
         }
         .sidebar button.add-button {
           margin-top: 1rem;
-          background-color: #BBBBBB;
+          background-color: #03a9fc;
           font-weight: bold;
         }
         /* 메인 콘텐츠 영역 스타일 */
