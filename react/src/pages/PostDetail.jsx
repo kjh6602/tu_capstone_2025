@@ -582,13 +582,15 @@ const PostDetail = () => {
                         </div>
                       </>
                     ) : (
-                      <p>{comment.content}</p>
+                      <p className="comment-content">{comment.content}</p>
                     )}
 
                     {currentUser?.id === comment.author?.id && editingCommentId !== comment.id && (
                       <div className="comment-actions">
-                        <button onClick={() => handleCommentEdit(comment)}>수정</button>
-                        <button onClick={() => handleCommentDelete(comment.id)}>삭제</button>
+                        <button className="comment-edit-btn" onClick={() => 
+                          handleCommentEdit(comment)}>수정</button>
+                        <button className="comment-delete-btn" onClick={() => 
+                          handleCommentDelete(comment.id)}>삭제</button>
                       </div>
                     )}
                   </div>
@@ -598,10 +600,12 @@ const PostDetail = () => {
                   <textarea
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
-                    placeholder="댓글을 입력하세요"
+                    placeholder="댓글 달기"
                     required
+                    className="comment-input"
+                    rows={1}
                   />
-                  <button type="submit">댓글 작성</button>
+                  <button type="submit" className="comment-submit-btn">게시</button>
                 </form>
               </div>
             </>
