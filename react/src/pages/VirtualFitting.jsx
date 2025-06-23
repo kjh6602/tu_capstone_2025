@@ -13,7 +13,7 @@ function VirtualFitting() {
   const [transferLoading, setTransferLoading] = useState(false);
   const [resultImg, setResultImg] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
-  const [paletteCount, setPaletteCount] = useState(5); // 팔레트 색상 개수 상태 추가
+  const [paletteCount, setPaletteCount] = useState(4); // 팔레트 색상 개수 상태 추가
 
   const handleLoadCollection = () => {
     setLoading(true);
@@ -307,7 +307,7 @@ function VirtualFitting() {
           <label style={{ marginLeft: 12, marginRight: 4, fontWeight: 500 }}>
             팔레트 색상 개수:
             <select value={paletteCount} onChange={e => setPaletteCount(Number(e.target.value))} style={styles.select}>
-              {[2,3,4,5].map(n => (
+              {[2,3,4].map(n => (
                 <option key={n} value={n}>{n}개</option>
               ))}
             </select>

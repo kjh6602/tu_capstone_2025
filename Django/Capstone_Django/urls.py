@@ -32,7 +32,7 @@ urlpatterns = [
     # JWT 기반 인증
     path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/logout/", TokenBlacklistView.as_view(), name="logout"),
-    path("api/", include("generator.urls")),
+    path("generator/", include("generator.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) 
 
 if settings.DEBUG:

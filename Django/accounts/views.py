@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework import generics
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from .serializers import SignupSerializer
 from django.contrib.auth import get_user_model
 from rest_framework.permissions import IsAuthenticated
@@ -54,10 +55,17 @@ class SignupView(generics.CreateAPIView):
 class UserMeView(RetrieveUpdateAPIView):
     """
     GET /accounts/me/  →  현재 요청 중인 (로그인된) 사용자 정보 반환
+    PATCH /accounts/me/ → 프로필 정보 수정 (파일 업로드 포함)
     """
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_object(self):
         # 요청을 보낸 user 인스턴스를 그대로 리턴
         return self.request.user
+    
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['request'] = self.request
+        return context

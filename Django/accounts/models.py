@@ -9,8 +9,7 @@ class User(AbstractUser):
         db_table = 'User'
     nickname = models.CharField(max_length=100, blank=True)
     tell = models.CharField(max_length=100, blank=True,null = True)
-    ##profile_image = models.ImageField(upload_to='profile_image/', blank=True)
-    ## 이미지관련 settings.py에 추가 설정 필요.
+    avatar = models.ImageField(upload_to='profile_images/', blank=True, null=True)
     followers = models.ManyToManyField(
         'self',
         symmetrical = False

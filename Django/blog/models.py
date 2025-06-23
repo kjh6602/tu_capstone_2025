@@ -11,6 +11,9 @@ class Post(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     likes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="liked_posts", blank=True)
+    
+    # 생성된 이미지 첨부 관련 필드
+    attached_images = models.ManyToManyField('generator.GeneratedImage', related_name="posts", blank=True)
 
     def __str__(self):
         return self.title
