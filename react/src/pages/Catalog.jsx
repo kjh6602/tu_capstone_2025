@@ -197,11 +197,11 @@ const App = () => {
           <button className={filter === 'mypalette' ? 'active' : ''} onClick={() => setFilter('mypalette')}>
             My Palette
           </button>
+          <button className={filter === 'collection' ? 'active' : ''} onClick={() => setFilter('collection')}>
+            My Likes
+          </button>
           <button className={filter === 'popular' ? 'active' : ''} onClick={() => setFilter('popular')}>
             Popular
-          </button>
-          <button className={filter === 'collection' ? 'active' : ''} onClick={() => setFilter('collection')}>
-            Collection
           </button>
           <Link to="/catalog/create">
             <button className="add-button">Add</button>
