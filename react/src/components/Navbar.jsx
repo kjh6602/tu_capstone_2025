@@ -23,17 +23,17 @@ function Navbar() {
 
   return (
     <nav style={styles.navbar}>
-      <Link to="/" style={styles.logo}>SynThread</Link>
+      <Link to="/" style={{...styles.logo, fontSize: '45px'}}>SynThread</Link>
       <div style={styles.navMenu}>
-        <Link to="/generate" style={styles.navLink}>의류 생성</Link>
-        <Link to="/coloring" style={styles.navLink}>색상 변경</Link>
-        <Link to="/catalog" style={styles.navLink}>카탈로그</Link>
-        <Link to="/community" style={styles.navLink}>커뮤니티</Link>
+        <Link to="/generate" style={{...styles.navLink, fontSize: '22px'}}>의류 생성</Link>
+        <Link to="/coloring" style={{...styles.navLink, fontSize: '22px'}}>색상 변경</Link>
+        <Link to="/catalog" style={{...styles.navLink, fontSize: '22px'}}>카탈로그</Link>
+        <Link to="/community" style={{...styles.navLink, fontSize: '22px'}}>커뮤니티</Link>
       </div>
       <div>
         {isAuthenticated ? (
           <>
-            <Link to="/mypage" style={{ ...styles.loginButton, marginRight: '14px', textDecoration: 'none', padding: '8px 22px' }}>마이페이지</Link>
+            <Link to="/mypage" style={{ ...styles.loginButton, display: 'inline-block', marginRight: '14px' }}>마이페이지</Link>
             <button onClick={handleLogout} style={styles.loginButton}>로그아웃</button>
           </>
         ) : (
@@ -56,6 +56,7 @@ const styles = {
     borderBottom: '1px solid #f5d8d8',
     background: '#fff',
     position: 'sticky',
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
     top: 0,
     zIndex: 10,
   },
@@ -67,6 +68,9 @@ const styles = {
     fontWeight: 'bold',
     textDecoration: 'none',
     cursor: 'pointer',
+    background: 'linear-gradient(90deg, #fd5, #ff543e 80%)',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
   },
   navMenu: {
     display: 'flex',
@@ -75,7 +79,7 @@ const styles = {
   navLink: {
     color: '#262626',
     textDecoration: 'none',
-    fontWeight: '500',
+    fontWeight: '650',
     fontSize: '1.05rem',
     padding: '4px 0',
     borderBottom: '2px solid transparent',
@@ -83,8 +87,10 @@ const styles = {
     cursor: 'pointer',
   },
   loginButton: {
+    display: 'inline-block',
     background: 'linear-gradient(90deg,#fd5,#ff543e 80%)',
     color: '#fff',
+    border: '1px solid #ff543e',
     border: 'none',
     borderRadius: '8px',
     padding: '8px 22px',
