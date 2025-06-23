@@ -453,8 +453,9 @@ const PostDetail = () => {
                           alt={`Attached image ${img.id}`} 
                           style={{
                             width: '100%',
-                            height: '250px',
-                            objectFit: 'cover',
+                            height: 'auto',
+                            objectFit: 'contain',
+                            maxHeight : '400px',
                             cursor: 'pointer'
                           }}
                           onClick={() => showImageParams(img)}

@@ -492,10 +492,11 @@ const styles = {
   },
   previewImage: {
     width: '100%',
-    height: '96px',
-    objectFit: 'cover',
+    height: 'auto',
+    objectFit: 'contain',
     borderRadius: '6px',
-    border: '1px solid #e0e0e0'
+    border: '1px solid #e0e0e0',
+    maxHeight: '200px',
   },
   moreImages: {
     display: 'flex',
