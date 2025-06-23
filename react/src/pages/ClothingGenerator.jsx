@@ -2,21 +2,15 @@ import React, { useState, useEffect } from 'react';
 import axios from '../components/axiosInstance';
 
 function ClothingGenerator() {
+  // 웹에 공개된 파라미터들만 관리 (5-6개)
   const [params, setParams] = useState({
-    seed1: 1,
-    seed2: 2,
-    content: 0.5,
-    style: 0.5,
-    truncation: 0.5,
-    start_layer: 0,
-    end_layer: 14,
-    c0: 0,
-    c1: 0,
-    c2: 0,
-    c3: 0,
-    c4: 0,
-    c5: 0,
-    c6: 0
+    seed1: 1,      // 공개
+    seed2: 2,      // 공개
+    content: 0.5,  // 공개 (Structure)
+    style: 0.5,    // 공개 (Style)
+    c0: 0,         // 공개 (Sleeve & Size)
+    c1: 0,         // 공개 (Dress - Jacket)
+    c6: 0          // 공개 (Less Cleavage)
   });
 
   const [images, setImages] = useState({ input1: null, input2: null, output: null });
@@ -163,21 +157,15 @@ const handleCreateCollection = async () => {
 };
 
 const handleReset = () => {
+  // 웹에 공개된 파라미터들만 초기화 (5-6개)
   setParams({
-    seed1: 1,
-    seed2: 2,
-    content: 0.5,
-    style: 0.5,
-    truncation: 0.5,
-    start_layer: 0,
-    end_layer: 14,
-    c0: 0,
-    c1: 0,
-    c2: 0,
-    c3: 0,
-    c4: 0,
-    c5: 0,
-    c6: 0
+    seed1: 1,      // 공개
+    seed2: 2,      // 공개
+    content: 0.5,  // 공개 (Structure)
+    style: 0.5,    // 공개 (Style)
+    c0: 0,         // 공개 (Sleeve & Size)
+    c1: 0,         // 공개 (Dress - Jacket)
+    c6: 0          // 공개 (Less Cleavage)
   });
   setImages({ input1: null, output: null });
   setSavedImageId(null);

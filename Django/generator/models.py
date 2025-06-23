@@ -16,12 +16,14 @@ class GeneratedImage(models.Model):
     image = models.ImageField(upload_to='generated_images/')
     input_image = models.ImageField(upload_to='generated_images/inputs/', null=True, blank=True)
     
-    # 생성 파라미터들 저장
-    seed1 = models.IntegerField(default=0)
-    seed2 = models.IntegerField(default=0)
-    content = models.FloatField(default=0.5)
-    style = models.FloatField(default=0.5)
-    truncation = models.FloatField(default=0.5)
+    # 웹에 공개된 파라미터들만 저장 (5-6개)
+    seed1 = models.IntegerField(default=0, help_text='Random seed 1')
+    seed2 = models.IntegerField(default=0, help_text='Random seed 2')
+    content = models.FloatField(default=0.5, help_text='Structure')
+    style = models.FloatField(default=0.5, help_text='Style')
+    c0 = models.FloatField(default=0.0, help_text='Sleeve & Size')
+    c1 = models.FloatField(default=0.0, help_text='Dress - Jacket')
+    c6 = models.FloatField(default=0.0, help_text='Less Cleavage')
     
     created_at = models.DateTimeField(auto_now_add=True)
     

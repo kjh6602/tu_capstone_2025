@@ -25,7 +25,7 @@ const PostDetail = () => {
   
   const [likesCount, setLikesCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
-  
+
   // 의류 컬렉션 관련 상태
   const [collections, setCollections] = useState([]);
   const [paletteCollections, setPaletteCollections] = useState([]);
@@ -55,11 +55,11 @@ const PostDetail = () => {
           setPost(postRes.value.data);
           setLikesCount(postRes.value.data.likes_count); 
           setIsLiked(postRes.value.data.current_user_liked); 
-          setEditPost({
+        setEditPost({
             title: postRes.value.data.title,
             content: postRes.value.data.content,
-            images: [],
-          });
+          images: [],
+        });
           if (postRes.value.data.images.length > 0) {
             setPreviewImage(postRes.value.data.images[0].image_url);
           }
@@ -648,9 +648,18 @@ const PostDetail = () => {
                 }}>
                   <div><strong>Seed1:</strong> {selectedImageParams.seed1 || 0}</div>
                   <div><strong>Seed2:</strong> {selectedImageParams.seed2 || 0}</div>
-                  <div><strong>Content:</strong> {selectedImageParams.content || 0}</div>
-                  <br /><div><strong>Style:</strong> {selectedImageParams.style || 0}</div>
-                  <br /><div><strong>Truncation:</strong> {selectedImageParams.truncation || 0}</div>
+                  <div><strong>Content (구조):</strong> {selectedImageParams.content || 0}</div>
+                  <div><strong>Style (스타일):</strong> {selectedImageParams.style || 0}</div>
+                  {/* 웹에 공개된 C 파라미터들만 표시 */}
+                  {selectedImageParams.c0 !== undefined && (
+                    <div><strong>C0 (소매&사이즈):</strong> {selectedImageParams.c0}</div>
+                  )}
+                  {selectedImageParams.c1 !== undefined && (
+                    <div><strong>C1 (드레스↔재킷):</strong> {selectedImageParams.c1}</div>
+                  )}
+                  {selectedImageParams.c6 !== undefined && (
+                    <div><strong>C6 (목선높이):</strong> {selectedImageParams.c6}</div>
+                  )}
                 </div>
               </>
             ) : (

@@ -311,10 +311,18 @@ export default function MyPage() {
             <div style={styles.paramGrid}>
               <div><strong>Seed1:</strong> {selectedImageParams.seed1}</div>
               <div><strong>Seed2:</strong> {selectedImageParams.seed2}</div>
-              
-              <div><strong>Content:</strong> {selectedImageParams.content}</div>
-              <br /><div><strong>Style:</strong> {selectedImageParams.style}</div>
-              <br /><div><strong>Truncation:</strong> {selectedImageParams.truncation}</div>
+              <div><strong>Content (구조):</strong> {selectedImageParams.content}</div>
+              <div><strong>Style (스타일):</strong> {selectedImageParams.style}</div>
+              {/* 웹에 공개된 C 파라미터들만 표시 */}
+              {selectedImageParams.c0 !== undefined && (
+                <div><strong>C0 (소매&사이즈):</strong> {selectedImageParams.c0}</div>
+              )}
+              {selectedImageParams.c1 !== undefined && (
+                <div><strong>C1 (드레스↔재킷):</strong> {selectedImageParams.c1}</div>
+              )}
+              {selectedImageParams.c6 !== undefined && (
+                <div><strong>C6 (목선높이):</strong> {selectedImageParams.c6}</div>
+              )}
             </div>
             {selectedImageParams.original_creator && (
               <div style={styles.originalCreator}>

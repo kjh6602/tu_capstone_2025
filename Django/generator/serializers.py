@@ -13,7 +13,7 @@ class GeneratedImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = GeneratedImage
         fields = ['id', 'user', 'original_creator', 'image', 'input_image', 'image_url', 'input_image_url', 
-                 'seed1', 'seed2', 'content', 'style', 'truncation', 'created_at']
+                 'seed1', 'seed2', 'content', 'style', 'c0', 'c1', 'c6', 'created_at']
         read_only_fields = ['id', 'user', 'created_at']
 
     
