@@ -5,6 +5,14 @@ import json
 class GeneratedImage(models.Model):
     """생성된 이미지를 저장하는 모델"""
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    original_creator = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.SET_NULL, 
+        null=True, 
+        blank=True, 
+        related_name='created_images',
+        help_text="Original creator of this image (for saved images from other users)"
+    )
     image = models.ImageField(upload_to='generated_images/')
     input_image = models.ImageField(upload_to='generated_images/inputs/', null=True, blank=True)
     

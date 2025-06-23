@@ -2,6 +2,7 @@ from rest_framework import serializers
 from .models import Post, PostImage, Comment
 from rest_framework import generics, permissions
 from generator.models import GeneratedImage
+from generator.serializers import GeneratedImageSerializer
 
 
 class PostImageSerializer(serializers.ModelSerializer):
@@ -26,20 +27,12 @@ class CommentSerializer(serializers.ModelSerializer):
         return {"id": obj.author.id, "username": obj.author.username}
 
 
-class GeneratedImageSimpleSerializer(serializers.ModelSerializer):
-    image_url = serializers.SerializerMethodField()
-    
-    class Meta:
-        model = GeneratedImage
-        fields = ["id", "image_url", "created_at"]
-    
-    def get_image_url(self, obj):
-        return self.context["request"].build_absolute_uri(obj.image.url)
+
 
 class PostSerializer(serializers.ModelSerializer):
     images = PostImageSerializer(many=True, read_only=True)
     comments = CommentSerializer(many=True, read_only=True)
-    attached_images = GeneratedImageSimpleSerializer(many=True, read_only=True)
+    attached_images = serializers.SerializerMethodField()
     author = serializers.SerializerMethodField()
     likes_count = serializers.SerializerMethodField() 
     current_user_liked = serializers.SerializerMethodField()
@@ -59,6 +52,15 @@ class PostSerializer(serializers.ModelSerializer):
             "likes_count",
             "current_user_liked",
         ]
+
+    def get_attached_images(self, obj):
+        if obj.attached_images.exists():
+            return GeneratedImageSerializer(
+                obj.attached_images.all(), 
+                many=True, 
+                context=self.context
+            ).data
+        return []
 
     def get_author(self, obj):
         if obj.author:

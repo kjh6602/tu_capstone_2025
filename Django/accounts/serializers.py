@@ -37,6 +37,7 @@ class SignupSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     followers_count = serializers.IntegerField(source="followers.count", read_only=True)
     followings_count = serializers.IntegerField(source="followings.count", read_only=True)
+    avatar_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -46,7 +47,17 @@ class UserSerializer(serializers.ModelSerializer):
             "email",
             "nickname",
             "tell",
+            "avatar",
+            "avatar_url",
             "followers_count",
             "followings_count",
         ]
         read_only_fields = ["id", "username", "email", "followers_count", "followings_count"]
+    
+    def get_avatar_url(self, obj):
+        if obj.avatar:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.avatar.url)
+            return obj.avatar.url
+        return None

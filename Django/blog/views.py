@@ -126,7 +126,10 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
         likes_count = Count("likes")
     )
     serializer_class = PostSerializer
-    permission_classes = [IsOwnerOrReadOnly] 
+    permission_classes = [IsOwnerOrReadOnly]
+    
+    def get_serializer_context(self):
+        return {"request": self.request} 
 
 
 def index(request):
@@ -187,6 +190,9 @@ class MyPostsView(generics.ListAPIView):
     def get_queryset(self):
         # 내가 작성한 글만
         return Post.objects.filter(author=self.request.user).order_by("-created_at")
+    
+    def get_serializer_context(self):
+        return {"request": self.request}
 
 
 class MyLikedPostsView(generics.ListAPIView):
@@ -196,3 +202,6 @@ class MyLikedPostsView(generics.ListAPIView):
     def get_queryset(self):
         # 내가 좋아요 누른 글들
         return Post.objects.filter(likes=self.request.user).order_by("-created_at")
+    
+    def get_serializer_context(self):
+        return {"request": self.request}

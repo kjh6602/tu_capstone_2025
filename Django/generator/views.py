@@ -106,14 +106,14 @@ class ImageCollectionListCreateView(APIView):
     
     def get(self, request):
         collections = ImageCollection.objects.filter(user=request.user)
-        serializer = ImageCollectionSerializer(collections, many=True)
+        serializer = ImageCollectionSerializer(collections, many=True, context={'request': request})
         return Response(serializer.data)
     
     def post(self, request):
         serializer = ImageCollectionCreateSerializer(data=request.data)
         if serializer.is_valid():
             collection = serializer.save(user=request.user)
-            return_serializer = ImageCollectionSerializer(collection)
+            return_serializer = ImageCollectionSerializer(collection, context={'request': request})
             return Response(return_serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -132,7 +132,7 @@ class ImageCollectionDetailView(APIView):
         if not collection:
             return Response({'error': 'Collection not found'}, status=status.HTTP_404_NOT_FOUND)
         
-        serializer = ImageCollectionSerializer(collection)
+        serializer = ImageCollectionSerializer(collection, context={'request': request})
         return Response(serializer.data)
     
     def put(self, request, pk):
@@ -143,7 +143,7 @@ class ImageCollectionDetailView(APIView):
         serializer = ImageCollectionCreateSerializer(collection, data=request.data)
         if serializer.is_valid():
             serializer.save()
-            return_serializer = ImageCollectionSerializer(collection)
+            return_serializer = ImageCollectionSerializer(collection, context={'request': request})
             return Response(return_serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
@@ -189,5 +189,77 @@ class MyGeneratedImagesView(APIView):
     
     def get(self, request):
         images = GeneratedImage.objects.filter(user=request.user).order_by('-created_at')
-        serializer = GeneratedImageSerializer(images, many=True)
+        serializer = GeneratedImageSerializer(images, many=True, context={'request': request})
         return Response(serializer.data)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class MyClothingCollectionsView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def get(self, request):
+        collections = ImageCollection.objects.filter(user=request.user).order_by('-created_at')
+        serializer = ImageCollectionSerializer(collections, many=True, context={'request': request})
+        return Response(serializer.data)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class PublicGeneratedImagesView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def get(self, request):
+        # 공개된 컬렉션의 이미지들만 조회 (본인 제외)
+        public_images = GeneratedImage.objects.filter(
+            collectionitem__collection__is_public=True
+        ).exclude(user=request.user).distinct().order_by('-created_at')
+        
+        serializer = GeneratedImageSerializer(public_images, many=True, context={'request': request})
+        return Response(serializer.data)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class SaveImageToMyCollectionView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        image_id = request.data.get('image_id')
+        collection_id = request.data.get('collection_id')
+        
+        try:
+            # 다른 사용자의 이미지 가져오기
+            original_image = GeneratedImage.objects.get(id=image_id)
+            
+            # 본인 이미지는 저장 불가
+            if original_image.user == request.user:
+                return Response({'error': 'Cannot save your own image'}, status=status.HTTP_400_BAD_REQUEST)
+            
+            # 내 컬렉션 가져오기
+            collection = ImageCollection.objects.get(id=collection_id, user=request.user)
+            
+            # 동일한 이미지의 복사본을 내 계정으로 생성
+            copied_image = GeneratedImage.objects.create(
+                user=request.user,
+                image=original_image.image,  # 동일한 이미지 파일 참조
+                input_image=original_image.input_image,
+                seed1=original_image.seed1,
+                seed2=original_image.seed2,
+                content=original_image.content,
+                style=original_image.style,
+                truncation=original_image.truncation,
+                start_layer=original_image.start_layer,
+                end_layer=original_image.end_layer,
+                c_values=original_image.c_values,
+                original_creator=original_image.user  # 원작자 정보 저장
+            )
+            
+            # 내 컬렉션에 추가
+            collection_item = CollectionItem.objects.create(
+                collection=collection,
+                image=copied_image,
+                order=collection.items.count()
+            )
+            
+            serializer = CollectionItemSerializer(collection_item, context={'request': request})
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            
+        except GeneratedImage.DoesNotExist:
+            return Response({'error': 'Image not found'}, status=status.HTTP_404_NOT_FOUND)
+        except ImageCollection.DoesNotExist:
+            return Response({'error': 'Collection not found'}, status=status.HTTP_404_NOT_FOUND)
