@@ -11,7 +11,7 @@ function Navbar() {
     const refreshToken = localStorage.getItem('refresh_token');
     axiosInstance.post('/api/logout/', { refresh: refreshToken })
       .then(() => {
-        logout(); // AuthContext의 logout 함수 호출
+        logout();
         navigate('/');
       })
       .catch((error) => {
@@ -22,26 +22,24 @@ function Navbar() {
   };
 
   return (
-    <nav style={styles.nav}>
-      <div style={styles.left}>
-        <ul style={styles.ul}>
-          <li style={styles.li}><Link to="/" style={styles.link}>홈</Link></li>
-          <li style={styles.li}><Link to="/generate" style={styles.link}>의류 생성</Link></li>
-          <li style={styles.li}><Link to="/coloring" style={styles.link}>색상 변경</Link></li>
-          <li style={styles.li}><Link to="/catalog" style={styles.link}>카탈로그</Link></li>
-          <li style={styles.li}><Link to="/community" style={styles.link}>커뮤니티</Link></li>
-        </ul>
+    <nav style={styles.navbar}>
+      <Link to="/" style={styles.logo}>SynThread</Link>
+      <div style={styles.navMenu}>
+        <Link to="/generate" style={styles.navLink}>의류 생성</Link>
+        <Link to="/coloring" style={styles.navLink}>색상 변경</Link>
+        <Link to="/catalog" style={styles.navLink}>카탈로그</Link>
+        <Link to="/community" style={styles.navLink}>커뮤니티</Link>
       </div>
-      <div style={styles.right}>
+      <div>
         {isAuthenticated ? (
           <>
-            <Link to="/mypage" style={{ ...styles.link, marginRight: '15px' }}>마이페이지</Link>
-            <button onClick={handleLogout} style={styles.button}>로그아웃</button>
+            <Link to="/mypage" style={{ ...styles.loginButton, marginRight: '14px', textDecoration: 'none', padding: '8px 22px' }}>마이페이지</Link>
+            <button onClick={handleLogout} style={styles.loginButton}>로그아웃</button>
           </>
         ) : (
           <>
-            <Link to="/login" style={styles.link}>로그인</Link>
-            <Link to="/signup" style={{ ...styles.link, marginLeft: '15px' }}>회원가입</Link>
+            <Link to="/login" style={styles.loginButton}>로그인</Link>
+            <Link to="/signup" style={{ ...styles.loginButton, marginLeft: '14px', textDecoration: 'none' }}>회원가입</Link>
           </>
         )}
       </div>
@@ -50,46 +48,53 @@ function Navbar() {
 }
 
 const styles = {
-  nav: {
-    backgroundColor: '#333',
-    padding: '10px 20px', // 좌우 패딩을 늘려 여백 확보
+  navbar: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    position: 'fixed',
+    padding: '18px 48px',
+    borderBottom: '1px solid #f5d8d8',
+    background: '#fff',
+    position: 'sticky',
     top: 0,
-    width: '100%',
-    zIndex: 1000,
+    zIndex: 10,
   },
-  left: {
-    flex: 1,
-  },
-  right: {
-    // flexShrink 제거 또는 필요에 따라 유지 가능
-    display: 'flex',
-    alignItems: 'center',
-    paddingRight: '20px', // 오른쪽 영역에 추가 여백
-  },
-  ul: {
-    display: 'flex',
-    listStyle: 'none',
-    margin: 0,
-    padding: 0,
-  },
-  li: {
-    marginRight: '15px',
-  },
-  link: {
-    color: '#fff',
+  logo: {
+    fontFamily: "'Grand Hotel', cursive",
+    fontSize: '2.4rem',
+    color: '#ff543e',
+    letterSpacing: '1px',
+    fontWeight: 'bold',
     textDecoration: 'none',
-    whiteSpace: 'nowrap', // 텍스트가 줄바꿈되지 않고 모두 표시되도록 함
-  },
-  button: {
-    backgroundColor: '#fff',
-    color: '#333',
-    border: 'none',
-    padding: '5px 10px',
     cursor: 'pointer',
+  },
+  navMenu: {
+    display: 'flex',
+    gap: '36px',
+  },
+  navLink: {
+    color: '#262626',
+    textDecoration: 'none',
+    fontWeight: '500',
+    fontSize: '1.05rem',
+    padding: '4px 0',
+    borderBottom: '2px solid transparent',
+    transition: 'border 0.2s',
+    cursor: 'pointer',
+  },
+  loginButton: {
+    background: 'linear-gradient(90deg,#fd5,#ff543e 80%)',
+    color: '#fff',
+    border: 'none',
+    borderRadius: '8px',
+    padding: '8px 22px',
+    fontWeight: 'bold',
+    fontSize: '1rem',
+    cursor: 'pointer',
+    boxShadow: '0 2px 8px rgba(253,85,62,0.08)',
+    textDecoration: 'none',
+    marginLeft: 0,
+    marginRight: 0,
   },
 };
 
