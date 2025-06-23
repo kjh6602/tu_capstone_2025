@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from .models import Post, PostImage, Comment
 from rest_framework import generics, permissions
-from .models import Post
+from generator.models import GeneratedImage
 
 
 class PostImageSerializer(serializers.ModelSerializer):
@@ -26,9 +26,20 @@ class CommentSerializer(serializers.ModelSerializer):
         return {"id": obj.author.id, "username": obj.author.username}
 
 
+class GeneratedImageSimpleSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = GeneratedImage
+        fields = ["id", "image_url", "created_at"]
+    
+    def get_image_url(self, obj):
+        return self.context["request"].build_absolute_uri(obj.image.url)
+
 class PostSerializer(serializers.ModelSerializer):
     images = PostImageSerializer(many=True, read_only=True)
     comments = CommentSerializer(many=True, read_only=True)
+    attached_images = GeneratedImageSimpleSerializer(many=True, read_only=True)
     author = serializers.SerializerMethodField()
     likes_count = serializers.SerializerMethodField() 
     current_user_liked = serializers.SerializerMethodField()
@@ -40,6 +51,7 @@ class PostSerializer(serializers.ModelSerializer):
             "title",
             "content",
             "images",
+            "attached_images",
             "created_at",
             "updated_at",
             "author",
@@ -61,4 +73,42 @@ class PostSerializer(serializers.ModelSerializer):
         if request and request.user.is_authenticated:
             return obj.likes.filter(id=request.user.id).exists()
         return False
+
+class PostCreateSerializer(serializers.ModelSerializer):
+    attached_image_ids = serializers.ListField(
+        child=serializers.IntegerField(), 
+        write_only=True, 
+        required=False, 
+        allow_empty=True
+    )
+
+    class Meta:
+        model = Post
+        fields = ["id", "title", "content", "attached_image_ids", "created_at", "author"]
+        read_only_fields = ["id", "created_at", "author"]
+
+    def create(self, validated_data):
+        attached_image_ids = validated_data.pop('attached_image_ids', [])
+        user = self.context['request'].user
+        
+        post = Post.objects.create(
+            author=user,
+            title=validated_data['title'],
+            content=validated_data['content']
+        )
+        
+        # 첨부된 이미지들을 연결
+        if attached_image_ids:
+            # 사용자 본인의 이미지인지 확인
+            valid_images = GeneratedImage.objects.filter(
+                id__in=attached_image_ids,
+                user=user
+            )
+            post.attached_images.set(valid_images)
+        
+        return post
+
+    def to_representation(self, instance):
+        # 생성 후 PostSerializer를 사용하여 상세 정보 반환
+        return PostSerializer(instance, context=self.context).data
 

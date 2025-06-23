@@ -9,7 +9,7 @@ from django.views.generic import (
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from .models import Post, PostImage, Comment
 from .forms import PostForm, PostUpdateForm
-from .serializers import PostSerializer, CommentSerializer
+from .serializers import PostSerializer, CommentSerializer, PostCreateSerializer
 from rest_framework.permissions import (
     IsAuthenticatedOrReadOnly,
     IsAuthenticated,
@@ -84,8 +84,14 @@ class PostViewSet(viewsets.ModelViewSet):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsOwnerOrReadOnly] 
 
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return PostCreateSerializer
+        return PostSerializer
+
     def perform_create(self, serializer):
         post = serializer.save(author=self.request.user)
+        # 기존 이미지 업로드 기능은 유지
         for image in self.request.FILES.getlist("images"):
             PostImage.objects.create(post=post, image=image)
 

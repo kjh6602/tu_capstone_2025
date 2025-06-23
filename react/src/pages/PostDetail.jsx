@@ -224,9 +224,42 @@ const PostDetail = () => {
                 수정 시간: {new Date(post?.updated_at).toLocaleString()}
               </p>
 
+              {/* 기존 업로드된 이미지들 */}
               {post?.images?.map((img) => (
                 <img key={img.id} src={img.image_url} alt="post" className="post-image" />
               ))}
+
+              {/* 첨부된 이미지들 */}
+              {post?.attached_images && post.attached_images.length > 0 && (
+                <div className="attached-images-section" style={{ margin: '20px 0' }}>
+                  <div style={{ 
+                    display: 'grid', 
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
+                    gap: '15px' 
+                  }}>
+                    {post.attached_images.map((img) => (
+                      <div key={img.id} style={{
+                        border: '2px solid #e0e0e0',
+                        borderRadius: '12px',
+                        overflow: 'hidden',
+                        boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                        transition: 'transform 0.2s',
+                        backgroundColor: 'white'
+                      }}>
+                        <img 
+                          src={img.image_url} 
+                          alt={`Attached image ${img.id}`} 
+                          style={{
+                            width: '100%',
+                            height: '250px',
+                            objectFit: 'cover'
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <p className="post-content">{post?.content}</p>
 
