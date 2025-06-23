@@ -307,21 +307,14 @@ export default function MyPage() {
       {selectedImageParams && (
         <div style={styles.modal} onClick={() => setSelectedImageParams(null)}>
           <div style={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-            <h3>생성 파라미터</h3>
+            <h3>생성 파라미터 값</h3>
             <div style={styles.paramGrid}>
               <div><strong>Seed1:</strong> {selectedImageParams.seed1}</div>
               <div><strong>Seed2:</strong> {selectedImageParams.seed2}</div>
+              
               <div><strong>Content:</strong> {selectedImageParams.content}</div>
-              <div><strong>Style:</strong> {selectedImageParams.style}</div>
-              <div><strong>Truncation:</strong> {selectedImageParams.truncation}</div>
-              <div><strong>Start Layer:</strong> {selectedImageParams.start_layer}</div>
-              <div><strong>End Layer:</strong> {selectedImageParams.end_layer}</div>
-            </div>
-            <div style={styles.sliderValues}>
-              <h4>슬라이더 값 (C0-C6):</h4>
-              {selectedImageParams.c_values_list.map((value, index) => (
-                <div key={index}><strong>C{index}:</strong> {value.toFixed(3)}</div>
-              ))}
+              <br /><div><strong>Style:</strong> {selectedImageParams.style}</div>
+              <br /><div><strong>Truncation:</strong> {selectedImageParams.truncation}</div>
             </div>
             {selectedImageParams.original_creator && (
               <div style={styles.originalCreator}>

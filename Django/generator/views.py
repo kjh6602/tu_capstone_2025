@@ -70,10 +70,7 @@ class GenerateImageView(APIView):
                 seed2=seed2,
                 content=content,
                 style=style,
-                truncation=truncation,
-                start_layer=start_layer,
-                end_layer=end_layer,
-                c_values=json.dumps(c_vals)
+                truncation=truncation
             )
             
             # 컬렉션에 추가
@@ -243,9 +240,6 @@ class SaveImageToMyCollectionView(APIView):
                 content=original_image.content,
                 style=original_image.style,
                 truncation=original_image.truncation,
-                start_layer=original_image.start_layer,
-                end_layer=original_image.end_layer,
-                c_values=original_image.c_values,
                 original_creator=original_image.user  # 원작자 정보 저장
             )
             

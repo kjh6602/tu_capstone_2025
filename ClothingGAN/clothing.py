@@ -241,4 +241,7 @@ inputs = [
 ]
 
 # Gradio 인터페이스 실행 (웹 브라우저에서 실행됨)
-gr.Interface(generate_image, inputs, ["image", "image"], live=True, title="ClothingGAN").launch()
+if __name__ == "__main__":
+    # Gradio 인터페이스 실행 (웹 브라우저에서 실행됨)
+    gr.Interface(generate_image, inputs, ["image", "image"], live=True, title="ClothingGAN").launch()
+

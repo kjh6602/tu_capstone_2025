@@ -7,19 +7,15 @@ User = get_user_model()
 class GeneratedImageSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField(read_only=True)
     original_creator = serializers.StringRelatedField(read_only=True)
-    c_values_list = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
     input_image_url = serializers.SerializerMethodField()
     
     class Meta:
         model = GeneratedImage
         fields = ['id', 'user', 'original_creator', 'image', 'input_image', 'image_url', 'input_image_url', 
-                 'seed1', 'seed2', 'content', 'style', 'truncation', 'start_layer', 
-                 'end_layer', 'c_values_list', 'created_at']
+                 'seed1', 'seed2', 'content', 'style', 'truncation', 'created_at']
         read_only_fields = ['id', 'user', 'created_at']
-    
-    def get_c_values_list(self, obj):
-        return obj.get_c_values_list()
+
     
     def get_image_url(self, obj):
         if obj.image:

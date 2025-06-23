@@ -636,7 +636,7 @@ const PostDetail = () => {
             overflowY: 'auto',
             margin: '20px'
           }} onClick={(e) => e.stopPropagation()}>
-            <h3>AI 생성 파라미터</h3>
+            <h3>생성 파라미터 값</h3>
             {selectedImageParams.seed1 !== undefined ? (
               <>
                 <div style={{
@@ -648,20 +648,8 @@ const PostDetail = () => {
                   <div><strong>Seed1:</strong> {selectedImageParams.seed1 || 0}</div>
                   <div><strong>Seed2:</strong> {selectedImageParams.seed2 || 0}</div>
                   <div><strong>Content:</strong> {selectedImageParams.content || 0}</div>
-                  <div><strong>Style:</strong> {selectedImageParams.style || 0}</div>
-                  <div><strong>Truncation:</strong> {selectedImageParams.truncation || 0}</div>
-                  <div><strong>Start Layer:</strong> {selectedImageParams.start_layer || 0}</div>
-                  <div><strong>End Layer:</strong> {selectedImageParams.end_layer || 0}</div>
-                </div>
-                <div style={{ marginBottom: '16px' }}>
-                  <h4>슬라이더 값 (C0-C6):</h4>
-                  {selectedImageParams.c_values_list && selectedImageParams.c_values_list.length > 0 ? (
-                    selectedImageParams.c_values_list.map((value, index) => (
-                      <div key={index}><strong>C{index}:</strong> {value.toFixed(3)}</div>
-                    ))
-                  ) : (
-                    <div style={{ color: '#999', fontStyle: 'italic' }}>슬라이더 값을 불러올 수 없습니다.</div>
-                  )}
+                  <br /><div><strong>Style:</strong> {selectedImageParams.style || 0}</div>
+                  <br /><div><strong>Truncation:</strong> {selectedImageParams.truncation || 0}</div>
                 </div>
               </>
             ) : (

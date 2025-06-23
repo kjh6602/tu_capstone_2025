@@ -22,23 +22,12 @@ class GeneratedImage(models.Model):
     content = models.FloatField(default=0.5)
     style = models.FloatField(default=0.5)
     truncation = models.FloatField(default=0.5)
-    start_layer = models.IntegerField(default=0)
-    end_layer = models.IntegerField(default=14)
-    c_values = models.TextField(default='[0,0,0,0,0,0,0]')  # JSON 형태로 저장
     
     created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
         return f"{self.user.username} - {self.created_at.strftime('%Y-%m-%d %H:%M')}"
     
-    def get_c_values_list(self):
-        """c_values를 리스트로 반환"""
-        return json.loads(self.c_values)
-    
-    def set_c_values_list(self, values_list):
-        """리스트를 c_values에 저장"""
-        self.c_values = json.dumps(values_list)
-
 class ImageCollection(models.Model):
     """사용자별 이미지 컬렉션"""
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

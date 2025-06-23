@@ -208,7 +208,7 @@ const handleDownload = () => {
       }}>
       <div style={{
         display: 'flex',
-        gap : '60px',x``
+        gap : '60px',
         maxWidth: '1200px',
         width: '100%', // 보기 좋게
         margin: '0 auto',
