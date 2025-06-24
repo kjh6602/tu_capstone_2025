@@ -1,4 +1,8 @@
 from PIL import Image, ImageEnhance
+
+import os
+os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"] = "C:/tu_capstone_2025/Palette/platforms"
+
 # remove PIL.ImageQt imports; implement PyQt5-only conversion
 def pil2qpixmap(pil_img):
     # Ensure RGBA for correct channel order
@@ -10,7 +14,7 @@ def pil2qpixmap(pil_img):
     qimg = QImage(data, w, h, QImage.Format_RGBA8888)
     return QPixmap.fromImage(qimg)
 
-from palette import *
+from color_ai.color_palette import *
 from util import *
 from transfer import *
 import numpy as np

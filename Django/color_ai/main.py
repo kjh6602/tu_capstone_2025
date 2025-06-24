@@ -1,5 +1,5 @@
 from PIL import Image
-from palette import *
+from color_ai.color_palette import *
 from util import *
 import random
 from transfer import *

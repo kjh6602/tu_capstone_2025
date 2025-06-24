@@ -4,6 +4,7 @@ from django.shortcuts import render
 from django.conf import settings
 from django.conf.urls.static import static
 from django.http import JsonResponse
+from django.urls import path, include
 import os
 
 from rest_framework_simplejwt.views import (
@@ -27,10 +28,11 @@ urlpatterns = [
     path("", include("blog.urls")),
     path("blog/api/posts/", include("blog.urls")),
     path('palette/', include('palette.urls')),
-
+    path('colorai/', include('colorai.urls')),
     # JWT 기반 인증
     path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/logout/", TokenBlacklistView.as_view(), name="logout"),
+    path("generator/", include("generator.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) 
 
 if settings.DEBUG:

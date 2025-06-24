@@ -9,7 +9,7 @@ from django.views.generic import (
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from .models import Post, PostImage, Comment
 from .forms import PostForm, PostUpdateForm
-from .serializers import PostSerializer, CommentSerializer
+from .serializers import PostSerializer, CommentSerializer, PostCreateSerializer
 from rest_framework.permissions import (
     IsAuthenticatedOrReadOnly,
     IsAuthenticated,
@@ -84,8 +84,14 @@ class PostViewSet(viewsets.ModelViewSet):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsOwnerOrReadOnly] 
 
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return PostCreateSerializer
+        return PostSerializer
+
     def perform_create(self, serializer):
         post = serializer.save(author=self.request.user)
+        # 기존 이미지 업로드 기능은 유지
         for image in self.request.FILES.getlist("images"):
             PostImage.objects.create(post=post, image=image)
 
@@ -120,7 +126,10 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
         likes_count = Count("likes")
     )
     serializer_class = PostSerializer
-    permission_classes = [IsOwnerOrReadOnly] 
+    permission_classes = [IsOwnerOrReadOnly]
+    
+    def get_serializer_context(self):
+        return {"request": self.request} 
 
 
 def index(request):
@@ -173,3 +182,26 @@ class CommentRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Comment.objects.all()
     serializer_class = CommentSerializer
     permission_classes = [IsOwnerOrReadOnly]
+
+class MyPostsView(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = PostSerializer
+
+    def get_queryset(self):
+        # 내가 작성한 글만
+        return Post.objects.filter(author=self.request.user).order_by("-created_at")
+    
+    def get_serializer_context(self):
+        return {"request": self.request}
+
+
+class MyLikedPostsView(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = PostSerializer
+
+    def get_queryset(self):
+        # 내가 좋아요 누른 글들
+        return Post.objects.filter(likes=self.request.user).order_by("-created_at")
+    
+    def get_serializer_context(self):
+        return {"request": self.request}

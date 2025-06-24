@@ -98,26 +98,52 @@ export default function PaletteDetail() {
       .catch(console.error);
   };
   const handleCollection = e => {
-    e.stopPropagation();
-    if (!userId) {
-      alert('로그인 후 이용해주세요');
-      return navigate('/login');
-    }
-    if (saved) return; // 이미 저장된 상태면 무시
-    setBusy(true);
-    axiosInstance.post('/palette/api/collection/', { palette_id: id })
-      .then(()=> setSaved(true))
-      .catch(err=>{
-        if (err.response?.status===400) {
-          // 중복 저장 시에도 saved = true
+  e.stopPropagation();
+
+  if (!userId) {
+    alert('로그인 후 이용해주세요');
+    return navigate('/login');
+  }
+
+  // 비동기 상태 표시
+  setBusy(true);
+
+  if (!saved) {
+    // 1) 아직 저장되지 않은 상태 → POST (컬렉션에 추가)
+    axiosInstance
+      .post('/palette/api/collection/', { palette_id: id })
+      .then(() => {
+        setSaved(true); // 저장됨으로 표시
+      })
+      .catch(err => {
+        // 이미 컬렉션에 있거나 기타 오류
+        if (err.response?.status === 400) {
           setSaved(true);
         } else {
           console.error(err);
-          alert('오류 발생');
+          alert('컬렉션 저장 중 오류가 발생했습니다.');
         }
       })
-      .finally(()=> setBusy(false));
-  };
+      .finally(() => {
+        setBusy(false);
+      });
+
+  } else {
+    // 2) 이미 저장된 상태 → DELETE (컬렉션에서 제거)
+    axiosInstance
+      .delete('/palette/api/collection/', { data: { palette_id: id } })
+      .then(() => {
+        setSaved(false); // 저장되지 않은 상태로 표시
+      })
+      .catch(err => {
+        console.error(err);
+        alert('컬렉션 삭제 중 오류가 발생했습니다.');
+      })
+      .finally(() => {
+        setBusy(false);
+      });
+  }
+};
 
   return (
     <div style={{ padding:20, marginTop:100 }}>
@@ -170,33 +196,68 @@ export default function PaletteDetail() {
           </div>
         </div>
         {/* 사이드바 */}
-        <div style={{
-          width:100, padding:20, borderLeft:'1px solid #ddd', textAlign:'center'
-        }}>
+        <div
+          style={{
+            width: 100,
+            padding: 20,
+            borderLeft: '1px solid #ddd',
+            textAlign: 'center',
+          }}
+        >
           <button
             onClick={handleCollection}
-            disabled={saved||busy}
+            disabled={busy} // ‘saved’ 상태에서는 클릭할 수 있도록 변경
             style={{
-              display:'block', width:'100%', marginBottom:10, padding:8,
+              display: 'block',
+              width: '100%',
+              marginBottom: 10,
+              padding: 8,
               background: saved ? '#999' : '#2196F3',
-              color:'#fff', border:'none', borderRadius:4,
-              cursor: (saved||busy)?'default':'pointer'
+              color: '#fff',
+              border: 'none',
+              borderRadius: 4,
+              cursor: busy ? 'default' : 'pointer', // busy 중일 때만 disabled
+              opacity: saved ? 0.6 : 1, // ‘저장됨’ 상태에서 시각적으로 구분
             }}
           >
-            { busy ? '저장 중…' : (saved ? '저장됨' : '컬렉션') }
+            {busy ? '저장 중…' : saved ? '저장됨' : '컬렉션'}
           </button>
-          {isAuthor && <>
-            <button onClick={handleEdit} style={{
-              display:'block', width:'100%', marginBottom:10, padding:8,
-              background:'#4CAF50', color:'#fff',
-              border:'none', borderRadius:4, cursor:'pointer'
-            }}>수정</button>
-            <button onClick={handleDelete} style={{
-              display:'block', width:'100%', padding:8,
-              background:'#f44336', color:'#fff',
-              border:'none', borderRadius:4, cursor:'pointer'
-            }}>삭제</button>
-          </>}
+
+          {isAuthor && (
+            <>
+              <button
+                onClick={handleEdit}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  marginBottom: 10,
+                  padding: 8,
+                  background: '#4CAF50',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 4,
+                  cursor: 'pointer',
+                }}
+              >
+                수정
+              </button>
+              <button
+                onClick={handleDelete}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  padding: 8,
+                  background: '#f44336',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 4,
+                  cursor: 'pointer',
+                }}
+              >
+                삭제
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

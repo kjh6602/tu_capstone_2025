@@ -1,8 +1,7 @@
 import math
 import itertools
 import numpy as np
-from util import *
-from multiprocessing import Pool, cpu_count
+from .util import *
 import time
 from PIL import Image
 
@@ -118,21 +117,20 @@ def get_weights(pixel_color, ori_palette):
 	return weights
 
 def rbf_weights(ori_palette, sample_colors):
+    sample_weight_map = {}
+    ori_palette = np.array([RegularLAB(c) for c in ori_palette], dtype='float64')
 
-	sample_weight_map = {}
-	ori_palette = np.array([RegularLAB(c) for c in ori_palette], dtype='float64')
+    args = []
+    for color in sample_colors:
+        args.append((RegularLAB(color), ori_palette))
 
-	args = []
-	for color in sample_colors:
-		args.append((RegularLAB(color), ori_palette))
+    # 병렬처리 대신 단일 프로세스 for문 사용
+    weights = [get_weights(*arg) for arg in args]
 
-	with Pool(cpu_count() - 1) as pool:
-		weights = pool.starmap(get_weights, args)
+    for i in range(len(sample_colors)):
+        sample_weight_map[sample_colors[i]] = weights[i]
 
-	for i in range(len(sample_colors)):
-		sample_weight_map[sample_colors[i]] = weights[i]
-
-	return sample_weight_map
+    return sample_weight_map
 
 def multi_palette_color_transfer(pixel_color, ori_palette, modified_palette, weights):
 	
@@ -197,47 +195,45 @@ def trilinear_interpolation(target, corners, sample_colors_map):
 	return res
 
 def img_color_transfer(img, original_p, modified_p, sample_weight_map, sample_colors, sample_rate):
+    sample_colors_map = {}
+    original_p = np.array([RegularLAB(c) for c in original_p], dtype='float64')
+    modified_p = np.array([RegularLAB(c) for c in modified_p], dtype='float64')
 
-	sample_colors_map = {}
-	original_p = np.array([RegularLAB(c) for c in original_p], dtype='float64')
-	modified_p = np.array([RegularLAB(c) for c in modified_p], dtype='float64')
+    args = []
+    for color in sample_colors:
+        args.append([RegularLAB(color), original_p, modified_p, sample_weight_map[color]])
 
-	args = []
-	for color in sample_colors:
-		args.append([RegularLAB(color), original_p, modified_p, sample_weight_map[color]])
+    # 병렬처리 대신 단일 프로세스 for문 사용
+    l = [luminance_transfer(*arg) for arg in args]
+    color = [multi_palette_color_transfer(*arg) for arg in args]
 
-	# sample color image transfer
-	print('using {} cores CPU'.format(cpu_count() - 1))
-	with Pool(cpu_count()) as pool:
-		l = pool.starmap(luminance_transfer, args)
-		color = pool.starmap(multi_palette_color_transfer, args)
-	for i in range(len(sample_colors)):
-		sample_colors_map[sample_colors[i]] = ByteLAB((l[i], *color[i][-2:]))
+    for i in range(len(sample_colors)):
+        sample_colors_map[sample_colors[i]] = ByteLAB((l[i], *color[i][-2:]))
 
-	# image pixel color transfer by sample color trilinear interpolation
-	step = 255 / (sample_rate - 1)
-	step_range = [round(i * (255/(sample_rate-1)), 5) for i in range(sample_rate)]
+    # image pixel color transfer by sample color trilinear interpolation
+    step = 255 / (sample_rate - 1)
+    step_range = [round(i * (255/(sample_rate-1)), 5) for i in range(sample_rate)]
 
-	color_map = {}
-	colors = img.getcolors(img.width * img.height)
+    color_map = {}
+    colors = img.getcolors(img.width * img.height)
 
-	args = []
-	for _,c in colors:
-		nearest_corners = find_nearest_corners(c, step, step_range)
-		args.append((c, nearest_corners, sample_colors_map))
-	with Pool(cpu_count() - 1) as pool:
-		interp_res = pool.starmap(trilinear_interpolation, args)
-	for i in range(len(colors)):
-		color_map[colors[i][1]] = tuple([int(x) for x in interp_res[i]])
+    args = []
+    for _,c in colors:
+        nearest_corners = find_nearest_corners(c, step, step_range)
+        args.append((c, nearest_corners, sample_colors_map))
+    # 병렬처리 대신 단일 프로세스 for문 사용
+    interp_res = [trilinear_interpolation(*arg) for arg in args]
+    for i in range(len(colors)):
+        color_map[colors[i][1]] = tuple([int(x) for x in interp_res[i]])
 
-	result = Image.new('LAB', img.size)
-	result_pixels = result.load()
-	img_pixels = img.load()
-	for i in range(img.width):
-		for j in range(img.height):
-			result_pixels[i,j] = color_map[img_pixels[i,j]]
+    result = Image.new('LAB', img.size)
+    result_pixels = result.load()
+    img_pixels = img.load()
+    for i in range(img.width):
+        for j in range(img.height):
+            result_pixels[i,j] = color_map[img_pixels[i,j]]
 
-	return lab2rgb(result)
+    return lab2rgb(result)
 
 # def single_transfer(pixel_color, original_p, modified_p):
 # 	pixel_color = RegularLAB(pixel_color)

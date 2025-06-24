@@ -218,19 +218,20 @@ def generate_image(seed1, seed2, content, style, truncation, c0, c1, c2, c3, c4,
 slider_max_val = 20
 slider_min_val = -20
 
-truncation_slider = gr.Slider(minimum=0, maximum=1, value=0.5, label="Truncation")
-start_layer_input = gr.Number(value=0, label="Start Layer")
-end_layer_input = gr.Number(value=14, label="End Layer")
+truncation_slider = gr.Slider(
+    minimum=0, maximum=1, value=0.5, label="Truncation", visible=False)
+start_layer_input = gr.Number(value=0, label="Start Layer", visible=False)
+end_layer_input = gr.Number(value=14, label="End Layer", visible=False)
 seed1_input = gr.Number(value=0, label="Seed 1")
 seed2_input = gr.Number(value=0, label="Seed 2")
 content_slider = gr.Slider(label="Structure", minimum=0, maximum=1, value=0.5)
 style_slider = gr.Slider(label="Style", minimum=0, maximum=1, value=0.5)
-c0_slider = gr.Slider(label="Sleeve & Size", minimum=slider_min_val, maximum=slider_max_val, value=0)
+c0_slider = gr.Slider(label="Sleeve & Size", minimum=slider_min_val, maximum=slider_max_val,value=0)
 c1_slider = gr.Slider(label="Dress - Jacket", minimum=slider_min_val, maximum=slider_max_val, value=0)
-c2_slider = gr.Slider(label="Female Coat", minimum=slider_min_val, maximum=slider_max_val, value=0)
-c3_slider = gr.Slider(label="Coat", minimum=slider_min_val, maximum=slider_max_val, value=0)
-c4_slider = gr.Slider(label="Graphics", minimum=slider_min_val, maximum=slider_max_val, value=0)
-c5_slider = gr.Slider(label="Dark", minimum=slider_min_val, maximum=slider_max_val, value=0)
+c2_slider = gr.Slider(label="Female Coat", minimum=slider_min_val, maximum=slider_max_val, value=0,visible=False)
+c3_slider = gr.Slider(label="Coat", minimum=slider_min_val, maximum=slider_max_val, value=0, visible=False)
+c4_slider = gr.Slider(label="Graphics", minimum=slider_min_val, maximum=slider_max_val, value=0, visible = False)
+c5_slider = gr.Slider(label="Dark", minimum=slider_min_val, maximum=slider_max_val, value=0, visible = False)
 c6_slider = gr.Slider(label="Less Cleavage", minimum=slider_min_val, maximum=slider_max_val, value=0)
 
 inputs = [
@@ -240,4 +241,7 @@ inputs = [
 ]
 
 # Gradio 인터페이스 실행 (웹 브라우저에서 실행됨)
-gr.Interface(generate_image, inputs, ["image", "image"], live=True, title="ClothingGAN").launch()
+if __name__ == "__main__":
+    # Gradio 인터페이스 실행 (웹 브라우저에서 실행됨)
+    gr.Interface(generate_image, inputs, ["image", "image"], live=True, title="ClothingGAN").launch()
+
