@@ -4,7 +4,7 @@ import axiosInstance from '../components/axiosInstance';
 import { AuthContext } from '../contexts/AuthContext';
 
 function Navbar() {
-  const { isAuthenticated, logout } = useContext(AuthContext);
+  const { isAuthenticated, username, nickname, logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -30,7 +30,12 @@ function Navbar() {
         <Link to="/catalog" style={styles.navLink}>카탈로그</Link>
         <Link to="/community" style={styles.navLink}>커뮤니티</Link>
       </div>
-      <div>
+      <div style={{ display: 'flex', alignItems: 'center' }}>
+        {isAuthenticated && (
+          <span style={{ marginRight: '18px', color: '#ff543e', fontWeight: 'bold', fontSize: '1.05rem' }}>
+            {nickname ? nickname : username}님
+          </span>
+        )}
         {isAuthenticated ? (
           <>
             <Link to="/mypage" style={{ ...styles.loginButton, marginRight: '14px', textDecoration: 'none', padding: '8px 22px' }}>마이페이지</Link>

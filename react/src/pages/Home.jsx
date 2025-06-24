@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+
 function Home() {
   // Hero 섹션 회전 상태
   const [heroContentRotation, setHeroContentRotation] = useState({ x: 0, y: 0 });
@@ -134,7 +135,7 @@ const styles = {
     minHeight: '100vh',
     background: 'linear-gradient(120deg, #fffbe6 0%, #ffe7e7 100%)',
     fontFamily: 'Segoe UI, Arial, sans-serif',
-    paddingTop: '250px', //상단바와 콘텐츠 사이 간격
+    paddingTop: '100px', //상단바와 콘텐츠 사이 간격
   },
   
   logo: {

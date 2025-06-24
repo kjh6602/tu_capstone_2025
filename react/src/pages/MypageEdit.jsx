@@ -12,7 +12,7 @@ export default function ProfileEdit() {
   // 1) 마운트 직후 내 프로필 불러오기
   useEffect(() => {
     axiosInstance
-      .get('/accounts/me/')  // 백엔드에서 GET을 허용해야 합니다.
+      .get('/accounts/me/') // 백엔드에서 GET을 허용해야 합니다.
       .then(res => {
         setForm({
           nickname: res.data.nickname || '',
@@ -36,7 +36,7 @@ export default function ProfileEdit() {
     e.preventDefault();
     setError(null);
     axiosInstance
-      .put('/accounts/me/', form)  // 여기서 put으로 바꿔야 뷰가 허용하는 메서드와 일치합니다.
+      .put('/accounts/me/', form) // 여기서 put으로 바꿔야 뷰가 허용하는 메서드와 일치합니다.
       .then(() => {
         alert('프로필이 성공적으로 수정되었습니다.');
         navigate('/mypage');

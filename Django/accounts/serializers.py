@@ -54,6 +54,12 @@ class UserSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "username", "email", "followers_count", "followings_count"]
     
+    def update(self, instance, validated_data):
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+        return instance
+    
     def get_avatar_url(self, obj):
         if obj.avatar:
             request = self.context.get('request')

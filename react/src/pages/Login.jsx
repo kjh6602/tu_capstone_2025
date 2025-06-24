@@ -4,7 +4,7 @@ import axiosInstance from "../components/axiosInstance";
 import { AuthContext } from "../contexts/AuthContext";
 
 function Login() {
-  const [username, setUsername] = useState(""); 
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
   const { login } = useContext(AuthContext);
@@ -12,15 +12,29 @@ function Login() {
   const handleSubmit = (e) => {
     e.preventDefault();
     axiosInstance.post('/api/token/', {
-      username: username, 
+      username: username,
       password: password,
     })
       .then(response => {
         const { access, refresh } = response.data;
         localStorage.setItem('access_token', access);
         localStorage.setItem('refresh_token', refresh);
-        login(access, refresh);
-        navigate("/");
+
+        // 사용자 정보 요청
+        axiosInstance.get('/accounts/me/', {
+          headers: {
+            'Authorization': `Bearer ${access}`
+          }
+        }).then(userRes => {
+          const { username, nickname } = userRes.data;
+          // username, nickname을 Context에 저장
+          localStorage.setItem('username', username);
+          localStorage.setItem('nickname', nickname);
+          login(access, refresh, username, nickname);
+          navigate("/");
+        }).catch(err => {
+          alert("사용자 정보 불러오기에 실패했습니다.");
+        });
       })
       .catch(error => {
         console.error("로그인 에러:", error);
