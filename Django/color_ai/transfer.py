@@ -194,7 +194,22 @@ def trilinear_interpolation(target, corners, sample_colors_map):
 
 	return res
 
-def img_color_transfer(img, original_p, modified_p, sample_weight_map, sample_colors, sample_rate):
+def img_color_transfer(img, original_p, modified_p, sample_weight_map, sample_colors, sample_rate,
+                       orig_rgb=None, grabcut_iters=5):
+    """
+    Args:
+        img: PIL.Image in 'LAB' mode
+        original_p: list of original palette colors (RGB tuples)
+        modified_p: list of target palette colors (RGB tuples)
+        sample_weight_map: dict(color->weight_map)
+        sample_colors: list of sample color tuples
+        sample_rate: int, interpolation resolution
+        orig_rgb: PIL.Image in 'RGB' mode for mask 생성
+        grabcut_iters: int, grabCut 반복 횟수
+    Returns:
+        PIL.Image in RGB mode after color transfer
+    """
+    # 1) palette 색상별 LAB 변환
     sample_colors_map = {}
     original_p = np.array([RegularLAB(c) for c in original_p], dtype='float64')
     modified_p = np.array([RegularLAB(c) for c in modified_p], dtype='float64')
@@ -203,36 +218,52 @@ def img_color_transfer(img, original_p, modified_p, sample_weight_map, sample_co
     for color in sample_colors:
         args.append([RegularLAB(color), original_p, modified_p, sample_weight_map[color]])
 
-    # 병렬처리 대신 단일 프로세스 for문 사용
+    # sample color image transfer (단일 프로세스 for 병렬처리 문제 해결)
     l = [luminance_transfer(*arg) for arg in args]
     color = [multi_palette_color_transfer(*arg) for arg in args]
 
     for i in range(len(sample_colors)):
         sample_colors_map[sample_colors[i]] = ByteLAB((l[i], *color[i][-2:]))
 
-    # image pixel color transfer by sample color trilinear interpolation
+    # 2) image 전체 color_map 생성
     step = 255 / (sample_rate - 1)
-    step_range = [round(i * (255/(sample_rate-1)), 5) for i in range(sample_rate)]
+    step_range = [round(i * step, 5) for i in range(sample_rate)]
 
     color_map = {}
     colors = img.getcolors(img.width * img.height)
 
     args = []
-    for _,c in colors:
+    for _, c in colors:
         nearest_corners = find_nearest_corners(c, step, step_range)
         args.append((c, nearest_corners, sample_colors_map))
-    # 병렬처리 대신 단일 프로세스 for문 사용
+    
+    # 단일 프로세스로 처리
     interp_res = [trilinear_interpolation(*arg) for arg in args]
-    for i in range(len(colors)):
-        color_map[colors[i][1]] = tuple([int(x) for x in interp_res[i]])
 
+    for i in range(len(colors)):
+        color_map[colors[i][1]] = tuple(int(x) for x in interp_res[i])
+
+    # 3) 전경 마스크 생성 (GrabCut) - 배경색 분리 핵심 기능
+    if orig_rgb is not None:
+        fg_mask = get_foreground_mask(orig_rgb, iter_count=grabcut_iters)
+    else:
+        fg_mask = None
+
+    # 4) 결과 이미지 생성 및 픽셀별 처리
     result = Image.new('LAB', img.size)
     result_pixels = result.load()
     img_pixels = img.load()
+
     for i in range(img.width):
         for j in range(img.height):
-            result_pixels[i,j] = color_map[img_pixels[i,j]]
+            if fg_mask is not None and fg_mask[j, i] == 0:
+                # 배경(0)인 경우: 원본 Lab 값 유지 (배경색 보존)
+                result_pixels[i, j] = img_pixels[i, j]
+            else:
+                # 전경(1) 또는 마스크 미지정: palette 기반 색 변환 (의류만 변경)
+                result_pixels[i, j] = color_map[img_pixels[i, j]]
 
+    # 최종 RGB 변환 후 반환
     return lab2rgb(result)
 
 # def single_transfer(pixel_color, original_p, modified_p):

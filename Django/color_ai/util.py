@@ -1,5 +1,6 @@
 from PIL import Image, ImageCms
 import numpy as np
+import cv2
 
 def distance(p1, p2):
 	p1, p2 = np.array(p1), np.array(p2)
@@ -54,3 +55,25 @@ def LABtoRGB(LAB):
 
 def ByteLAB(LAB):
     return (int(LAB[0] / 100 * 255), int(LAB[1] + 128), int(LAB[2] + 128))
+
+# 배경색 분리를 위한 GrabCut 기반 전경 마스크 생성 함수 추가
+def get_foreground_mask(pil_img, iter_count=5):
+    """
+    Args:
+        pil_img: PIL.Image 객체 (RGB 모드)
+        iter_count: GrabCut 반복 횟수
+    Returns:
+        fg_mask: np.ndarray of shape (H, W), 전경 영역=1, 배경=0
+    """
+    # PIL→NumPy (RGB 순서)
+    img = np.array(pil_img)
+    h, w = img.shape[:2]
+    mask = np.zeros((h, w), np.uint8)
+    bgdModel = np.zeros((1,65), np.float64)
+    fgdModel = np.zeros((1,65), np.float64)
+    # 이미지 안쪽 전체를 전경으로 가정하는 사각형 (여유 마진 10px)
+    rect = (10, 10, w-20, h-20)
+    cv2.grabCut(img, mask, rect, bgdModel, fgdModel, iter_count, cv2.GC_INIT_WITH_RECT)
+    # Sure/bg(0,2)->0, Sure/fg(1,3)->1
+    fg_mask = np.where((mask==1)|(mask==3), 1, 0).astype('uint8')
+    return fg_mask
