@@ -140,21 +140,46 @@ class PaletteChangeAPIView(APIView):
         image = request.FILES['image']
         original_palette = json.loads(request.data.get('original_palette'))
         new_palette = json.loads(request.data.get('new_palette'))
+        
+        # 배경색 분리 옵션 (기본값: True - 개선된 기능 사용)
+        use_background_separation = request.data.get('background_separation', 'true').lower() == 'true'
+        grabcut_iterations = int(request.data.get('grabcut_iterations', 5))
+        
         # RGB -> LAB 변환
         original_palette_lab = [rgb_to_lab_tuple(c) for c in original_palette]
         new_palette_lab = [rgb_to_lab_tuple(c) for c in new_palette]
+        
         path = default_storage.save('tmp/' + image.name, image)
-        img = Image.open(default_storage.path(path))
-        img_lab = util.rgb2lab(img)
+        img_rgb = Image.open(default_storage.path(path))  # 원본 RGB 이미지 보존
+        img_lab = util.rgb2lab(img_rgb)
+        
         sample_level = 16
         sample_colors = transfer.sample_RGB_color(sample_level)
         sample_weight_map = transfer.rbf_weights(original_palette_lab, sample_colors)
-        result = transfer.img_color_transfer(img_lab, original_palette_lab, new_palette_lab, sample_weight_map, sample_colors, sample_level)
+        
+        # 개선된 색상 변경: 배경색 분리 적용
+        if use_background_separation:
+            result = transfer.img_color_transfer(
+                img_lab, original_palette_lab, new_palette_lab, 
+                sample_weight_map, sample_colors, sample_level,
+                orig_rgb=img_rgb,  # 배경 마스크 생성용 원본 RGB 이미지
+                grabcut_iters=grabcut_iterations
+            )
+        else:
+            # 기존 방식 (배경색도 변경됨)
+            result = transfer.img_color_transfer(
+                img_lab, original_palette_lab, new_palette_lab, 
+                sample_weight_map, sample_colors, sample_level
+            )
+        
         result_path = default_storage.path('tmp/result.png')
         result.save(result_path)
+        
         with open(result_path, 'rb') as f:
             img_bytes = f.read()
+        
         os.remove(default_storage.path(path))
         os.remove(result_path)
+        
         from django.http import HttpResponse
         return HttpResponse(img_bytes, content_type='image/png')

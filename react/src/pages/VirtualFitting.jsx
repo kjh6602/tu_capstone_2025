@@ -146,6 +146,10 @@ function VirtualFitting() {
     formData.append('image', imageToProcess);
     formData.append('original_palette', JSON.stringify(palette));
     formData.append('new_palette', JSON.stringify(editedPalette));
+    // 배경색 분리를 기본적으로 적용 (고정값)
+    formData.append('background_separation', 'true');
+    formData.append('grabcut_iterations', '5');
+    
     try {
       const res = await axiosInstance.post('/colorai/api/transfer/', formData, { responseType: 'blob' });
       setResultImg(URL.createObjectURL(res.data));
@@ -559,6 +563,8 @@ function VirtualFitting() {
         {editedPalette.length > 0 && (
           <div style={styles.section}>
             <div style={styles.sectionTitle}>팔레트 색상 수정</div>
+            
+            {/* 팔레트 색상 수정 */}
             <div style={styles.paletteEditRow}>
               {editedPalette.map((color, idx) => (
                 <div key={idx} style={styles.paletteEditBlock}>
