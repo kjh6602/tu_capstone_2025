@@ -271,6 +271,7 @@ function VirtualFitting() {
       background: '#f0f4f8',
       borderRadius: '8px',
       padding: '4px',
+      
     },
     tab: {
       flex: 1,
@@ -282,6 +283,7 @@ function VirtualFitting() {
       fontWeight: 600,
       transition: 'all 0.2s',
       color: '#5f6368',
+      
     },
     activeTab: {
       background: '#2196F3',

@@ -82,12 +82,12 @@ function Home() {
           onMouseLeave={handleHeroImageMouseLeave}
         >
           <img
-            src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=facearea&w=400&h=400"
+            src="https://plus.unsplash.com/premium_photo-1675799768509-54dd9304af1f?w=1000&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8dGhyZWFkfGVufDB8fDB8fHww"
             alt="AI Fashion Example"
             style={styles.heroImage}
           />
           <img
-            src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=facearea&w=400&h=400"
+            src="https://images.unsplash.com/photo-1518732836484-bd257665c9d1?w=1000&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTZ8fHRocmVhZHxlbnwwfHwwfHx8MA%3D%3D"
             alt="AI Fashion Example 2"
             style={{ ...styles.heroImage, marginLeft: '-40px', zIndex: 0, opacity: 0.75 }}
           />
