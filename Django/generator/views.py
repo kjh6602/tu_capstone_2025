@@ -33,17 +33,34 @@ class GenerateImageView(APIView):
 
     def post(self, request):
         data = request.data
-        seed1 = int(data.get("seed1", 0))
-        seed2 = int(data.get("seed2", 0))
-        content = float(data.get("content", 0.5))
-        style = float(data.get("style", 0.5))
-        truncation = float(data.get("truncation", 0.5))
-        start_layer = int(data.get("start_layer", 0))
-        end_layer = int(data.get("end_layer", 14))
-        c_vals = [float(data.get(f"c{i}", 0)) for i in range(7)]
+        # 웹에 공개된 파라미터들만 받기 (5-6개)
+        web_seed1 = int(data.get("seed1", 0))
+        web_seed2 = int(data.get("seed2", 0))
+        web_content = float(data.get("content", 0.5))  # Structure
+        web_style = float(data.get("style", 0.5))      # Style
+        web_c0 = float(data.get("c0", 0.0))            # Sleeve & Size
+        web_c1 = float(data.get("c1", 0.0))            # Dress - Jacket
+        web_c6 = float(data.get("c6", 0.0))            # Less Cleavage
+        
+        # 모델 생성을 위해 전체 파라미터 구성 (공개되지 않은 것들은 기본값)
+        truncation = 0.5  # 기본값
+        start_layer = 0   # 기본값
+        end_layer = 14    # 기본값
+        c_vals = [
+            web_c0,  # C0: 웹에 공개됨
+            web_c1,  # C1: 웹에 공개됨
+            0.0,     # C2: 공개 안됨, 기본값
+            0.0,     # C3: 공개 안됨, 기본값
+            0.0,     # C4: 공개 안됨, 기본값
+            0.0,     # C5: 공개 안됨, 기본값
+            web_c6   # C6: 웹에 공개됨
+        ]
 
-        # 기존 Gradio 모델 함수 사용
-        input_im, output_im = generate_image(seed1, seed2, content, style, truncation, *c_vals, start_layer, end_layer)
+        # 모델 함수 호출 (공개 파라미터 + 기본값들)
+        input_im, output_im = generate_image(
+            web_seed1, web_seed2, web_content, web_style, 
+            truncation, *c_vals, start_layer, end_layer
+        )
         
         def pil_to_base64(pil_img):
             buffer = BytesIO()
@@ -55,25 +72,24 @@ class GenerateImageView(APIView):
             # 이미지를 파일로 저장
             output_buffer = BytesIO()
             output_im.save(output_buffer, format='PNG')
-            output_file = ContentFile(output_buffer.getvalue(), f"generated_{seed1}_{seed2}.png")
+            output_file = ContentFile(output_buffer.getvalue(), f"generated_{web_seed1}_{web_seed2}.png")
             
             input_buffer = BytesIO()
             input_im.save(input_buffer, format='PNG')
-            input_file = ContentFile(input_buffer.getvalue(), f"input_{seed1}_{seed2}.png")
+            input_file = ContentFile(input_buffer.getvalue(), f"input_{web_seed1}_{web_seed2}.png")
             
-            # DB에 저장
+            # DB에 저장 - 웹에 공개된 파라미터들만 저장 (5-6개)
             generated_img = GeneratedImage.objects.create(
                 user=request.user,
                 image=output_file,
                 input_image=input_file,
-                seed1=seed1,
-                seed2=seed2,
-                content=content,
-                style=style,
-                truncation=truncation,
-                start_layer=start_layer,
-                end_layer=end_layer,
-                c_values=json.dumps(c_vals)
+                seed1=web_seed1,     # 웹 공개
+                seed2=web_seed2,     # 웹 공개
+                content=web_content, # 웹 공개 (Structure)
+                style=web_style,     # 웹 공개 (Style)
+                c0=web_c0,          # 웹 공개 (Sleeve & Size)
+                c1=web_c1,          # 웹 공개 (Dress - Jacket)
+                c6=web_c6           # 웹 공개 (Less Cleavage)
             )
             
             # 컬렉션에 추가
@@ -233,20 +249,19 @@ class SaveImageToMyCollectionView(APIView):
             # 내 컬렉션 가져오기
             collection = ImageCollection.objects.get(id=collection_id, user=request.user)
             
-            # 동일한 이미지의 복사본을 내 계정으로 생성
+            # 웹에 공개된 파라미터만 복사하여 내 계정으로 생성
             copied_image = GeneratedImage.objects.create(
                 user=request.user,
                 image=original_image.image,  # 동일한 이미지 파일 참조
                 input_image=original_image.input_image,
-                seed1=original_image.seed1,
-                seed2=original_image.seed2,
-                content=original_image.content,
-                style=original_image.style,
-                truncation=original_image.truncation,
-                start_layer=original_image.start_layer,
-                end_layer=original_image.end_layer,
-                c_values=original_image.c_values,
-                original_creator=original_image.user  # 원작자 정보 저장
+                seed1=getattr(original_image, 'seed1', 1),      # 웹 공개
+                seed2=getattr(original_image, 'seed2', 2),      # 웹 공개
+                content=getattr(original_image, 'content', 0.5), # 웹 공개
+                style=getattr(original_image, 'style', 0.5),     # 웹 공개
+                c0=getattr(original_image, 'c0', 0.0),          # 웹 공개
+                c1=getattr(original_image, 'c1', 0.0),          # 웹 공개
+                c6=getattr(original_image, 'c6', 0.0),          # 웹 공개
+                original_creator=original_image.user            # 원작자 정보 저장
             )
             
             # 내 컬렉션에 추가

@@ -280,8 +280,8 @@ const BlogList = () => {
                         alt={`Attached ${index + 1}`}
                         style={{
                           width: '100%',
-                          height: '80px',
-                          objectFit: 'cover',
+                          height: 'auto',
+                          objectFit: 'contain',
                           borderRadius: '4px',
                           border: '1px solid #e0e0e0'
                         }}

@@ -25,7 +25,7 @@ const PostDetail = () => {
   
   const [likesCount, setLikesCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
-  
+
   // 의류 컬렉션 관련 상태
   const [collections, setCollections] = useState([]);
   const [paletteCollections, setPaletteCollections] = useState([]);
@@ -55,11 +55,11 @@ const PostDetail = () => {
           setPost(postRes.value.data);
           setLikesCount(postRes.value.data.likes_count); 
           setIsLiked(postRes.value.data.current_user_liked); 
-          setEditPost({
+        setEditPost({
             title: postRes.value.data.title,
             content: postRes.value.data.content,
-            images: [],
-          });
+          images: [],
+        });
           if (postRes.value.data.images.length > 0) {
             setPreviewImage(postRes.value.data.images[0].image_url);
           }
@@ -453,8 +453,9 @@ const PostDetail = () => {
                           alt={`Attached image ${img.id}`} 
                           style={{
                             width: '100%',
-                            height: '250px',
-                            objectFit: 'cover',
+                            height: 'auto',
+                            objectFit: 'contain',
+                            maxHeight : '400px',
                             cursor: 'pointer'
                           }}
                           onClick={() => showImageParams(img)}
@@ -636,7 +637,7 @@ const PostDetail = () => {
             overflowY: 'auto',
             margin: '20px'
           }} onClick={(e) => e.stopPropagation()}>
-            <h3>AI 생성 파라미터</h3>
+            <h3>생성 파라미터 값</h3>
             {selectedImageParams.seed1 !== undefined ? (
               <>
                 <div style={{
@@ -647,20 +648,17 @@ const PostDetail = () => {
                 }}>
                   <div><strong>Seed1:</strong> {selectedImageParams.seed1 || 0}</div>
                   <div><strong>Seed2:</strong> {selectedImageParams.seed2 || 0}</div>
-                  <div><strong>Content:</strong> {selectedImageParams.content || 0}</div>
-                  <div><strong>Style:</strong> {selectedImageParams.style || 0}</div>
-                  <div><strong>Truncation:</strong> {selectedImageParams.truncation || 0}</div>
-                  <div><strong>Start Layer:</strong> {selectedImageParams.start_layer || 0}</div>
-                  <div><strong>End Layer:</strong> {selectedImageParams.end_layer || 0}</div>
-                </div>
-                <div style={{ marginBottom: '16px' }}>
-                  <h4>슬라이더 값 (C0-C6):</h4>
-                  {selectedImageParams.c_values_list && selectedImageParams.c_values_list.length > 0 ? (
-                    selectedImageParams.c_values_list.map((value, index) => (
-                      <div key={index}><strong>C{index}:</strong> {value.toFixed(3)}</div>
-                    ))
-                  ) : (
-                    <div style={{ color: '#999', fontStyle: 'italic' }}>슬라이더 값을 불러올 수 없습니다.</div>
+                  <div><strong>Content (구조):</strong> {selectedImageParams.content || 0}</div>
+                  <div><strong>Style (스타일):</strong> {selectedImageParams.style || 0}</div>
+                  {/* 웹에 공개된 C 파라미터들만 표시 */}
+                  {selectedImageParams.c0 !== undefined && (
+                    <div><strong>C0 (소매&사이즈):</strong> {selectedImageParams.c0}</div>
+                  )}
+                  {selectedImageParams.c1 !== undefined && (
+                    <div><strong>C1 (드레스↔재킷):</strong> {selectedImageParams.c1}</div>
+                  )}
+                  {selectedImageParams.c6 !== undefined && (
+                    <div><strong>C6 (목선높이):</strong> {selectedImageParams.c6}</div>
                   )}
                 </div>
               </>
