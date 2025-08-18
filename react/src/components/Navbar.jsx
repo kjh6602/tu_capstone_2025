@@ -93,7 +93,7 @@ const styles = {
   },
   loginButton: {
     display: 'inline-block',
-    background: 'linear-gradient(90deg,#fd5,#ff543e 80%)',
+    background: '#ff543e',
     color: '#fff',
     border: '1px solid #ff543e',
     border: 'none',
