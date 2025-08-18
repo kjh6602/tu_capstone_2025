@@ -16,14 +16,14 @@ class GeneratedImage(models.Model):
     image = models.ImageField(upload_to='generated_images/')
     input_image = models.ImageField(upload_to='generated_images/inputs/', null=True, blank=True)
     
-    # 웹에 공개된 파라미터들만 저장 (5-6개)
-    seed1 = models.IntegerField(default=0, help_text='Random seed 1')
-    seed2 = models.IntegerField(default=0, help_text='Random seed 2')
-    content = models.FloatField(default=0.5, help_text='Structure')
-    style = models.FloatField(default=0.5, help_text='Style')
-    c0 = models.FloatField(default=0.0, help_text='Sleeve & Size')
-    c1 = models.FloatField(default=0.0, help_text='Dress - Jacket')
-    c6 = models.FloatField(default=0.0, help_text='Less Cleavage')
+    # 웹에 공개된 파라미터들만 저장 (5-6개) - 디자이너 친화적
+    seed1 = models.IntegerField(default=1, help_text='기본 스타일 A (1-999999)')
+    seed2 = models.IntegerField(default=2, help_text='기본 스타일 B (1-999999)')
+    content = models.FloatField(default=0.5, help_text='구조 블렌딩 (0.0-1.0)')
+    style = models.FloatField(default=0.5, help_text='스타일 블렌딩 (0.0-1.0)')
+    c0 = models.FloatField(default=0.0, help_text='소매 길이 & 핏 (-5.0 ~ 5.0, 안전 범위)')
+    c1 = models.FloatField(default=0.0, help_text='의상 스타일 (-5.0 ~ 5.0, 안전 범위)')
+    c6 = models.FloatField(default=0.0, help_text='네크라인 (-3.0 ~ 3.0, 안전 범위)')
     
     created_at = models.DateTimeField(auto_now_add=True)
     

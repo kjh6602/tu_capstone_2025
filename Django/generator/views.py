@@ -17,7 +17,14 @@ from django.core.files.base import ContentFile
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 
-from clothing import generate_image
+try:
+    from clothing import generate_image, generate_image_with_validation
+    print("[DEBUG] ClothingGAN 모듈 import 성공")
+except ImportError as e:
+    print(f"[WARNING] ClothingGAN import 실패: {e}")
+    from clothing import generate_image
+    generate_image_with_validation = None
+
 from .models import GeneratedImage, ImageCollection, CollectionItem
 from .serializers import (
     GeneratedImageSerializer, 
@@ -26,6 +33,63 @@ from .serializers import (
     CollectionItemSerializer
 )
 
+def validate_and_constrain_params(params):
+    """파라미터 유효성 검사 및 안전 범위로 제한"""
+    # 안전한 파라미터 범위 정의 (디자이너 친화적)
+    safe_constraints = {
+        'seed1': (0, 999999),
+        'seed2': (0, 999999),
+        'content': (0.0, 1.0),
+        'style': (0.0, 1.0),
+        'c0': (-5.0, 5.0),    # 소매 길이 & 핏 - 안전한 범위
+        'c1': (-5.0, 5.0),    # 의상 스타일 - 안전한 범위
+        'c6': (-3.0, 3.0)     # 네크라인 - 더 보수적인 범위
+    }
+    
+    constrained_params = {}
+    warnings = []
+    
+    for key, value in params.items():
+        if key in safe_constraints:
+            min_val, max_val = safe_constraints[key]
+            original_value = value
+            
+            # 값이 범위를 벗어나면 제한
+            constrained_value = max(min_val, min(max_val, float(value)))
+            constrained_params[key] = constrained_value
+            
+            # 값이 변경되었으면 경고 추가
+            if abs(original_value - constrained_value) > 0.001:
+                warnings.append(f"{key}: {original_value:.1f} → {constrained_value:.1f} (안전 범위로 조정됨)")
+        else:
+            constrained_params[key] = value
+    
+    return constrained_params, warnings
+
+def check_param_combination_validity(params):
+    """파라미터 조합의 유효성 검사"""
+    warnings = []
+    
+    # 극단적인 조합 체크
+    c_params = [abs(params.get('c0', 0)), abs(params.get('c1', 0)), abs(params.get('c6', 0))]
+    extreme_count = sum(1 for val in c_params if val > 3.0)
+    
+    if extreme_count >= 2:
+        warnings.append("⚠️ 너무 많은 극단값이 설정되었습니다. 의상이 아닌 결과가 나올 수 있습니다.")
+    
+    # 비현실적인 조합 체크 (예: 매우 긴 소매 + 노출이 심한 네크라인)
+    if params.get('c0', 0) > 3 and params.get('c6', 0) > 2:
+        warnings.append("⚠️ 소매 길이와 네크라인 설정이 상충됩니다. 결과가 부자연스러울 수 있습니다.")
+    
+    # 매우 극단적인 개별 값 체크
+    for key, value in params.items():
+        if key in ['c0', 'c1'] and abs(value) > 4:
+            warnings.append(f"⚠️ {key} 값이 매우 극단적입니다. 더 적당한 값을 권장합니다.")
+        elif key == 'c6' and abs(value) > 2.5:
+            warnings.append(f"⚠️ 네크라인 값이 극단적입니다. 더 보수적인 값을 권장합니다.")
+    
+    return warnings
+
 @method_decorator(csrf_exempt, name='dispatch')
 class GenerateImageView(APIView):
     permission_classes = [IsAuthenticated]
@@ -33,14 +97,30 @@ class GenerateImageView(APIView):
 
     def post(self, request):
         data = request.data
-        # 웹에 공개된 파라미터들만 받기 (5-6개)
-        web_seed1 = int(data.get("seed1", 0))
-        web_seed2 = int(data.get("seed2", 0))
-        web_content = float(data.get("content", 0.5))  # Structure
-        web_style = float(data.get("style", 0.5))      # Style
-        web_c0 = float(data.get("c0", 0.0))            # Sleeve & Size
-        web_c1 = float(data.get("c1", 0.0))            # Dress - Jacket
-        web_c6 = float(data.get("c6", 0.0))            # Less Cleavage
+        
+        # 원본 파라미터 수집
+        original_params = {
+            "seed1": int(data.get("seed1", 0)),
+            "seed2": int(data.get("seed2", 0)),
+            "content": float(data.get("content", 0.5)),
+            "style": float(data.get("style", 0.5)),
+            "c0": float(data.get("c0", 0.0)),
+            "c1": float(data.get("c1", 0.0)),
+            "c6": float(data.get("c6", 0.0))
+        }
+        
+        # 파라미터 검증 및 제한
+        constrained_params, constraint_warnings = validate_and_constrain_params(original_params)
+        combination_warnings = check_param_combination_validity(constrained_params)
+        
+        # 검증된 파라미터 추출
+        web_seed1 = constrained_params["seed1"]
+        web_seed2 = constrained_params["seed2"]
+        web_content = constrained_params["content"]
+        web_style = constrained_params["style"]
+        web_c0 = constrained_params["c0"]
+        web_c1 = constrained_params["c1"]
+        web_c6 = constrained_params["c6"]
         
         # 모델 생성을 위해 전체 파라미터 구성 (공개되지 않은 것들은 기본값)
         truncation = 0.5  # 기본값
@@ -56,11 +136,39 @@ class GenerateImageView(APIView):
             web_c6   # C6: 웹에 공개됨
         ]
 
-        # 모델 함수 호출 (공개 파라미터 + 기본값들)
-        input_im, output_im = generate_image(
-            web_seed1, web_seed2, web_content, web_style, 
-            truncation, *c_vals, start_layer, end_layer
-        )
+        try:
+            # 검증 로직이 포함된 모델 함수 호출 (사용 가능한 경우)
+            if generate_image_with_validation:
+                input_im, output_im, ai_warnings = generate_image_with_validation(
+                    web_seed1, web_seed2, web_content, web_style, 
+                    truncation, *c_vals, start_layer, end_layer
+                )
+                # AI 엔진의 경고를 기존 경고에 추가
+                combination_warnings.extend(ai_warnings)
+            else:
+                # fallback: 기본 함수 사용
+                input_im, output_im = generate_image(
+                    web_seed1, web_seed2, web_content, web_style, 
+                    truncation, *c_vals, start_layer, end_layer
+                )
+        except (ValueError, RuntimeError) as e:
+            return Response({
+                "error": f"이미지 생성 중 오류가 발생했습니다: {str(e)}",
+                "message": "파라미터를 조정하여 다시 시도해주세요."
+            }, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            # 예상치 못한 오류의 경우 기존 함수로 fallback
+            try:
+                input_im, output_im = generate_image(
+                    web_seed1, web_seed2, web_content, web_style, 
+                    truncation, *c_vals, start_layer, end_layer
+                )
+                combination_warnings.append("⚠️ 기본 생성 모드로 전환되었습니다.")
+            except Exception as fallback_error:
+                return Response({
+                    "error": f"이미지 생성 실패: {str(fallback_error)}",
+                    "message": "파라미터를 조정하여 다시 시도해주세요."
+                }, status=status.HTTP_400_BAD_REQUEST)
         
         def pil_to_base64(pil_img):
             buffer = BytesIO()
@@ -105,16 +213,26 @@ class GenerateImageView(APIView):
                 except ImageCollection.DoesNotExist:
                     pass
 
-            return Response({
+            response_data = {
                 "input_image": pil_to_base64(input_im),
                 "output_image": pil_to_base64(output_im),
                 "saved_image_id": generated_img.id
-            })
+            }
+            # 경고 메시지가 있으면 추가
+            all_warnings = constraint_warnings + combination_warnings
+            if all_warnings:
+                response_data["warnings"] = all_warnings
+            return Response(response_data)
 
-        return Response({
+        response_data = {
             "input_image": pil_to_base64(input_im),
             "output_image": pil_to_base64(output_im)
-        })
+        }
+        # 경고 메시지가 있으면 추가
+        all_warnings = constraint_warnings + combination_warnings
+        if all_warnings:
+            response_data["warnings"] = all_warnings
+        return Response(response_data)
 
 @method_decorator(csrf_exempt, name='dispatch')
 class ImageCollectionListCreateView(APIView):

@@ -175,6 +175,94 @@ def generate_mov(seed, truncation, direction_vec, scale, layers, n_frames, out_n
         for image in log_progress(list(imgs), name="Creating animation"):
             writer.append_data(img_as_ubyte(image))
 
+# 의미론적 방향 설정 (디자이너 친화적)
+SEMANTIC_DIRECTIONS = {
+    'c0': {
+        'name': '소매 길이 & 핏',
+        'safe_range': (-5.0, 5.0),
+        'description': '소매 길이와 의상의 전체적인 핏을 조절합니다'
+    },
+    'c1': {
+        'name': '의상 스타일',
+        'safe_range': (-5.0, 5.0),
+        'description': '재킷/아우터 스타일과 드레스/원피스 스타일 사이를 조절합니다'
+    },
+    'c6': {
+        'name': '네크라인',
+        'safe_range': (-3.0, 3.0),
+        'description': '목선의 높이와 노출 정도를 조절합니다'
+    }
+}
+
+def validate_clothing_params(params):
+    """의상 생성 파라미터 검증"""
+    warnings = []
+    
+    # 극단값 체크
+    extreme_params = []
+    for key, value in params.items():
+        if key in SEMANTIC_DIRECTIONS:
+            safe_min, safe_max = SEMANTIC_DIRECTIONS[key]['safe_range']
+            if abs(value) > abs(safe_max * 0.8):  # 안전 범위의 80% 이상
+                extreme_params.append(f"{SEMANTIC_DIRECTIONS[key]['name']}({value:.1f})")
+    
+    if len(extreme_params) >= 2:
+        warnings.append(f"⚠️ 여러 극단값 조합: {', '.join(extreme_params)}. 의상이 아닌 결과가 나올 수 있습니다.")
+    
+    # 특정 조합 체크
+    if params.get('c0', 0) > 3 and params.get('c6', 0) > 2:
+        warnings.append("⚠️ 긴 소매와 낮은 네크라인 조합은 부자연스러울 수 있습니다.")
+    
+    return warnings
+
+def constrain_to_realistic_range(params):
+    """파라미터를 현실적인 범위로 제한"""
+    constrained = {}
+    for key, value in params.items():
+        if key in SEMANTIC_DIRECTIONS:
+            safe_min, safe_max = SEMANTIC_DIRECTIONS[key]['safe_range']
+            constrained[key] = max(safe_min, min(safe_max, value))
+        else:
+            constrained[key] = value
+    return constrained
+
+def basic_quality_check(params):
+    """기본적인 품질 체크"""
+    warnings = []
+    
+    # 매우 극단적인 값들 체크
+    for key, value in params.items():
+        if key in ['c0', 'c1'] and abs(value) > 4:
+            warnings.append(f"⚠️ {SEMANTIC_DIRECTIONS[key]['name']} 값이 매우 극단적입니다.")
+        elif key == 'c6' and abs(value) > 2.5:
+            warnings.append(f"⚠️ {SEMANTIC_DIRECTIONS[key]['name']} 값이 극단적입니다.")
+    
+    return warnings
+
+def generate_image_with_validation(seed1, seed2, content, style, truncation, c0, c1, c2, c3, c4, c5, c6, start_layer, end_layer):
+    """검증 로직이 포함된 이미지 생성 함수"""
+    # 파라미터 정리
+    params = {
+        'c0': c0, 'c1': c1, 'c2': c2, 'c3': c3, 
+        'c4': c4, 'c5': c5, 'c6': c6
+    }
+    
+    # 검증 및 경고 수집
+    validation_warnings = validate_clothing_params(params)
+    quality_warnings = basic_quality_check(params)
+    all_warnings = validation_warnings + quality_warnings
+    
+    # 파라미터 제한 (선택적)
+    # constrained_params = constrain_to_realistic_range(params)
+    
+    # 기본 이미지 생성 함수 호출
+    input_im, generated_im = generate_image(
+        seed1, seed2, content, style, truncation, 
+        c0, c1, c2, c3, c4, c5, c6, start_layer, end_layer
+    )
+    
+    return input_im, generated_im, all_warnings
+
 def generate_image(seed1, seed2, content, style, truncation, c0, c1, c2, c3, c4, c5, c6, start_layer, end_layer):
     seed1 = int(seed1)
     seed2 = int(seed2)
@@ -242,6 +330,6 @@ inputs = [
 
 # Gradio 인터페이스 실행 (웹 브라우저에서 실행됨)
 if __name__ == "__main__":
-    # Gradio 인터페이스 실행 (웹 브라우저에서 실행됨)
-    gr.Interface(generate_image, inputs, ["image", "image"], live=True, title="ClothingGAN").launch()
+    # 검증 로직이 포함된 함수를 사용
+    gr.Interface(generate_image_with_validation, inputs, ["image", "image"], live=True, title="ClothingGAN - 디자이너 친화적").launch()
 
