@@ -1,0 +1,185 @@
+/* ClothingGenerator 메인 스타일 */
+.container {
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+  min-height: 100vh;
+  background: #f9f9f9; /* 기존 배경색 */
+  padding-top: 100px; /* 네비게이션바와의 간격 */
+}
+
+.mainWrapper {
+  display: flex;
+  gap: 60px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 40px;
+  box-sizing: border-box;
+}
+
+/* 기존에는 title이 없었음 */
+
+/* layout도 mainWrapper로 대체 */
+
+/* 왼쪽 패널 */
+.leftPanel {
+  flex-basis: 45%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.panelTitle {
+  margin: 0;
+  color: #333;
+}
+
+/* 섹션 스타일 */
+.blendingSection {
+  padding: 15px;
+  background-color: #f3e5f5;
+  border-radius: 8px;
+  margin: 15px 0;
+}
+
+.detailSection {
+  padding: 15px;
+  background-color: #e8f5e8;
+  border-radius: 8px;
+  margin: 15px 0;
+}
+
+.sectionTitle {
+  margin: 0 0 15px 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.blendingTitle {
+  color: #7b1fa2;
+}
+
+.detailTitle {
+  color: #388e3c;
+}
+
+/* 버튼 섹션 */
+.buttonSection {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.generateButton {
+  flex: 1;
+  padding: 10px 20px;
+  background-color: #ff543e;
+  color: white;
+  border: 2px solid #ff543e;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.generateButton:hover:not(:disabled) {
+  background-color: #e64833;
+}
+
+.generateButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  background-color: #999;
+  border-color: #999;
+}
+
+.resetButton {
+  flex: 1;
+  padding: 10px 20px;
+  background-color: #FFFFFF;
+  color: #333;
+  border: 2px solid #ff543e;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.resetButton:hover {
+  background-color: #fff5f4;
+  border-color: #e64833;
+}
+
+.downloadButton {
+  flex: 1;
+  padding: 10px 20px;
+  background-color: #ff7733;
+  color: white;
+  border: 2px solid #ff7733;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.downloadButton:hover {
+  background-color: #ff9966;
+}
+
+.downloadButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* 오른쪽 패널 */
+.rightPanel {
+  flex-basis: 55%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .mainWrapper {
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .container {
+    padding: 20px;
+    padding-top: 80px;
+  }
+  
+  .leftPanel,
+  .rightPanel {
+    flex-basis: auto;
+    padding: 15px;
+  }
+  
+  .buttonSection {
+    flex-direction: column;
+  }
+  
+  .generateButton {
+    flex: none;
+  }
+} 

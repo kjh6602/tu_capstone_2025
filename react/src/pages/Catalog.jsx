@@ -53,57 +53,54 @@ const App = () => {
           font-family: Arial, sans-serif;
           background-color: #f9f9f9;
         }
-        /* 왼쪽 사이드바 스타일 */
+        /* 오른쪽 사이드바 스타일 */
         .sidebar {
           position: fixed;
           top: 60px;
-          left: 0;
+          right: 0;
           width: 200px;
           height: calc(100% - 60px);
           background-color: #fff;
-          border-right: 1px solid #ddd;
+          border-left: 1px solid #ddd;
           padding: 1rem;
           box-sizing: border-box;
-          z-index: 1;
-        }
-        .sidebar .search-container {
-          margin-bottom: 1rem;
-        }
-        .sidebar input[type="text"] {
-          width: 100%;
-          padding: 0.5rem 0.5rem 0.5rem 2.5rem;
-          border: 1px solid #ddd;
-          border-radius: 4px;
-          box-sizing: border-box;
-          background: url('magnifying-glass-icon.png') no-repeat 8px center;
-          background-size: 16px 16px;
+          z-index: 100;
         }
         .sidebar .buttons {
           display: flex;
           flex-direction: column;
           gap: 0.5rem;
+          margin-top: 1.5rem;
         }
         .sidebar button {
           padding: 0.5rem;
           border: none;
-          background-color: #333;
+          background-color: #666;
           color: #ffffff;
           border-radius: 4px;
           cursor: pointer;
           width: 100%;
+          transition: background-color 0.2s;
+        }
+        .sidebar button:hover {
+          background-color: #ff7733;
         }
         .sidebar button.active {
-          background-color: #BBBBBB;
+          background-color: #ff543e;
+          color: #ffffff;
         }
         .sidebar button.add-button {
           margin-top: 1rem;
-          background-color: #03a9fc;
+          background-color: #ff543e;
           font-weight: bold;
+        }
+        .sidebar button.add-button:hover {
+          background-color: #e64833;
         }
         /* 메인 콘텐츠 영역 스타일 */
         .main-content {
           margin-top: 60px;
-          margin-left: 220px;
+          margin-right: 220px;
           padding: 1rem;
         }
         /* 팔레트 카드 그리드: 한 줄에 4개 */
@@ -185,11 +182,8 @@ const App = () => {
           color: #666;
         }
       `}</style>
-      {/* 왼쪽 사이드바 */}
+      {/* 오른쪽 사이드바 */}
       <div className="sidebar">
-        <div className="search-container">
-          <input type="text" placeholder="검색" />
-        </div>
         <div className="buttons">
           <button className={filter === 'new' ? 'active' : ''} onClick={() => setFilter('new')}>
             New

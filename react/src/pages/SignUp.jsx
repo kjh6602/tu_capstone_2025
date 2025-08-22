@@ -159,17 +159,23 @@ const styles = {
   checkButton: {
     marginTop: '5px',
     padding: '6px 10px',
-    backgroundColor: '#007BFF',
+    backgroundColor: '#ff7733',
     color: '#fff',
     border: 'none',
-    cursor: 'pointer'
+    cursor: 'pointer',
+    borderRadius: '4px',
+    transition: 'background-color 0.2s',
   },
   button: {
     padding: '10px',
-    backgroundColor: '#333',
+    backgroundColor: '#ff543e',
     color: '#fff',
     border: 'none',
-    cursor: 'pointer'
+    cursor: 'pointer',
+    borderRadius: '4px',
+    fontSize: '16px',
+    fontWeight: 'bold',
+    transition: 'background-color 0.2s',
   },
   linkText: {
     marginTop: '15px',

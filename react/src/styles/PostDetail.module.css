@@ -1,0 +1,486 @@
+/* 전체 컨테이너 */
+.container {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 50px;
+  background-color: #fafafa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* 카드 스타일 */
+.postDetail {
+  width: 60%;
+  max-width: 900px;
+  background: white;
+  padding: 50px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  text-align: left;
+  position: relative;
+}
+
+/* 제목 스타일 */
+.postTitle {
+  font-size: 36px;
+  font-weight: 700;
+  color: #262626;
+  margin-bottom: 15px;
+}
+
+/* 메타 정보 */
+.postMeta {
+  font-size: 16px;
+  color: #262626;
+  margin-bottom: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.postInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.author {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.date {
+  font-size: 14px;
+  color: #666;
+}
+
+.likeSection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.likeButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.likeCount {
+  font-size: 14px;
+  color: #666;
+}
+
+.authorActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* 본문 스타일 */
+.postContent {
+  font-size: 22px;
+  line-height: 2.0;
+  color: #262626;
+  text-align: left;
+  margin-top: 20px;
+  margin-bottom: 40px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* 수정 폼 스타일 */
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.editInput,
+.editTextarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dbdbdb;
+  border-radius: 8px;
+  font-size: 22px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #262626;
+}
+
+.editTextarea {
+  height: 200px;
+  resize: none;
+  line-height: 2.0;
+}
+
+.editFileLabel {
+  display: inline-block;
+  background-color: #0095f6;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.editFile {
+  display: none;
+}
+
+.selectedFileName {
+  font-size: 14px;
+  color: #333;
+}
+
+.previewImage {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  margin: 25px auto;
+}
+
+/* 버튼 스타일 */
+.btnContainer {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.editBtn,
+.saveBtn,
+.cancelBtn,
+.deleteBtn {
+  width: 140px;
+  height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: capitalize;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.editBtn,
+.saveBtn {
+  background-color: #0095f6;
+  color: white;
+}
+
+.editBtn:hover,
+.saveBtn:hover {
+  background-color: #007acc;
+}
+
+.deleteBtn {
+  background-color: #ed4956;
+  color: white;
+}
+
+.deleteBtn:hover {
+  background-color: #d83442;
+}
+
+.cancelBtn {
+  background-color: #e0e0e0;
+  color: black;
+}
+
+.cancelBtn:hover {
+  background-color: #bdbdbd;
+}
+
+/* 이미지 갤러리 */
+.imageGallery {
+  margin: 40px 0;
+}
+
+.imagesContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.imageItem {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+}
+
+.postImage {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.imageActions {
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.showParamsBtn,
+.saveToCollectionBtn,
+.saveToPaletteBtn {
+  padding: 6px 12px;
+  font-size: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.showParamsBtn {
+  background-color: #f8f9fa;
+  color: #333;
+  border: 1px solid #ff543e;
+  transition: background-color 0.2s;
+}
+
+.showParamsBtn:hover {
+  background-color: #fff8f7;
+}
+
+.saveToCollectionBtn {
+  background-color: #ff543e;
+  color: white;
+  transition: background-color 0.2s;
+}
+
+.saveToCollectionBtn:hover {
+  background-color: #e64833;
+}
+
+.saveToPaletteBtn {
+  background-color: #ff7733;
+  color: white;
+  transition: background-color 0.2s;
+}
+
+.saveToPaletteBtn:hover {
+  background-color: #ff9966;
+}
+
+.imageParamsModal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  z-index: 1000;
+  min-width: 300px;
+}
+
+.paramsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.paramItem {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  background: #f8f9fa;
+  border-radius: 6px;
+}
+
+.paramLabel {
+  font-weight: 600;
+  color: #666;
+}
+
+.paramValue {
+  color: #333;
+}
+
+.closeParamsBtn {
+  width: 100%;
+  padding: 8px;
+  background-color: #666;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.closeParamsBtn:hover {
+  background-color: #555;
+}
+
+/* 댓글 섹션 */
+.commentsSection {
+  margin-top: 40px;
+}
+
+.addComment {
+  margin: 20px 0;
+}
+
+.commentInput {
+  width: 100%;
+  min-height: 80px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  resize: vertical;
+  margin-bottom: 12px;
+}
+
+.addCommentBtn {
+  padding: 10px 20px;
+  background-color: #ff543e;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.addCommentBtn:hover {
+  background-color: #e64833;
+}
+
+.commentsList {
+  margin-top: 20px;
+}
+
+.commentItem {
+  border-bottom: 1px solid #eee;
+  padding: 16px 0;
+}
+
+.commentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.commentAuthor {
+  font-weight: 600;
+  color: #333;
+}
+
+.commentDate {
+  font-size: 12px;
+  color: #666;
+}
+
+.commentActions {
+  display: flex;
+  gap: 8px;
+}
+
+.editCommentBtn,
+.deleteCommentBtn {
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.editCommentBtn {
+  color: #ff7733;
+}
+
+.editCommentBtn:hover {
+  background-color: #fff8f7;
+}
+
+.deleteCommentBtn {
+  color: #666;
+}
+
+.deleteCommentBtn:hover {
+  background-color: #f5f5f5;
+}
+
+.editComment {
+  margin-top: 8px;
+}
+
+.editCommentInput {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  resize: vertical;
+  margin-bottom: 8px;
+}
+
+.editCommentActions {
+  display: flex;
+  gap: 8px;
+}
+
+.saveCommentBtn,
+.cancelCommentBtn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background-color 0.2s;
+}
+
+.saveCommentBtn {
+  background-color: #ff543e;
+  color: white;
+}
+
+.saveCommentBtn:hover {
+  background-color: #e64833;
+}
+
+.cancelCommentBtn {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.cancelCommentBtn:hover {
+  background-color: #d0d0d0;
+}
+
+.commentContent {
+  color: #333;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+/* 로딩 및 에러 */
+.loadingText,
+.errorText {
+  text-align: center;
+  padding: 40px;
+  font-size: 18px;
+}
+
+.errorText {
+  color: #ed4956;
+} 

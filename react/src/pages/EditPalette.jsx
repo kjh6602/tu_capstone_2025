@@ -123,12 +123,13 @@ const styles = {
   },
   createButton: {
     padding: "0.5rem 1rem",
-    backgroundColor: "#333",
+    backgroundColor: "#ff543e",
     color: "#fff",
     border: "none",
     borderRadius: "4px",
     cursor: "pointer",
     marginTop: "1rem",
+    transition: "background-color 0.2s",
   },
 };
 

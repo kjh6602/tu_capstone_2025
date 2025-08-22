@@ -11,6 +11,7 @@ const CreatePalette = () => {
     "#EEEEEE"
   ]);
   const inputRefs = useRef([]);
+  const [isHovered, setIsHovered] = useState(false);
 
   const handleColorChange = (index, newColor) => {
     setColors(prevColors => {
@@ -61,7 +62,17 @@ const CreatePalette = () => {
           </div>
         ))}
       </div>
-      <button style={styles.createButton} onClick={handleCreate}>Create</button>
+      <button 
+        style={{
+          ...styles.createButton,
+          ...(isHovered ? { backgroundColor: '#e64833' } : {})
+        }}
+        onClick={handleCreate}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        Create Palette
+      </button>
     </div>
   );
 };
@@ -111,12 +122,13 @@ const styles = {
   },
   createButton: {
     padding: '0.5rem 1rem',
-    backgroundColor: '#333',
+    backgroundColor: '#ff543e',
     color: '#fff',
     border: 'none',
     borderRadius: '4px',
     cursor: 'pointer',
     marginTop: '1rem',
+    transition: 'background-color 0.2s',
   },
 };
 

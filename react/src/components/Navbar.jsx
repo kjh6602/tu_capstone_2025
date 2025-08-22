@@ -63,7 +63,7 @@ const styles = {
     position: 'sticky',
     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
     top: 0,
-    zIndex: 10,
+    zIndex: 1000,
   },
   logo: {
     fontFamily: "'Grand Hotel', cursive",

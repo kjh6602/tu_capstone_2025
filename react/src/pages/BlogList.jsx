@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import axiosInstance from "../components/axiosInstance";
-import "../styles/BlogList.css";
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import axiosInstance from '../components/axiosInstance';
+import '../styles/BlogList.css';
+import { getImageUrl, handleImageError } from '../utils/imageUtils';
 
 const BlogList = () => {
   const [posts, setPosts] = useState([]);
@@ -260,7 +261,8 @@ const BlogList = () => {
               {post.images && post.images.length > 0 && (
                 <img
                 className="blog-image"
-                src={post.images[0].image_url}
+                src={getImageUrl(post.images[0].image_url)}
+                onError={handleImageError}
                 />
               )}
               
@@ -276,8 +278,9 @@ const BlogList = () => {
                     {post.attached_images.slice(0, 4).map((img, index) => (
                       <img
                         key={img.id}
-                        src={img.image_url}
+                        src={getImageUrl(img.image_url)}
                         alt={`Attached ${index + 1}`}
+                        onError={handleImageError}
                         style={{
                           width: '100%',
                           height: 'auto',
