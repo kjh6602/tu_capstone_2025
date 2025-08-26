@@ -1,8 +1,25 @@
 from rest_framework import serializers
 from .models import GeneratedImage, ImageCollection, CollectionItem
 from django.contrib.auth import get_user_model
+from blog.models import PostImage
 
 User = get_user_model()
+
+class PostImageSerializer(serializers.ModelSerializer):
+    """일반 업로드 이미지 시리얼라이저"""
+    image_url = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = PostImage
+        fields = ['id', 'image', 'image_url']
+    
+    def get_image_url(self, obj):
+        if obj.image:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.image.url)
+            return obj.image.url
+        return None
 
 class GeneratedImageSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField(read_only=True)
@@ -34,15 +51,38 @@ class GeneratedImageSerializer(serializers.ModelSerializer):
         return None
 
 class CollectionItemSerializer(serializers.ModelSerializer):
-    image = serializers.SerializerMethodField()
+    image_data = serializers.SerializerMethodField()
+    image_type = serializers.SerializerMethodField()
+    image_url = serializers.SerializerMethodField()
     
     class Meta:
         model = CollectionItem
-        fields = ['id', 'image', 'order', 'added_at']
+        fields = ['id', 'image_data', 'image_type', 'image_url', 'order', 'added_at']
     
-    def get_image(self, obj):
+    def get_image_data(self, obj):
+        """이미지 데이터 반환 (AI 생성 또는 업로드)"""
         if obj.image:
             return GeneratedImageSerializer(obj.image, context=self.context).data
+        elif obj.post_image:
+            return PostImageSerializer(obj.post_image, context=self.context).data
+        return None
+    
+    def get_image_type(self, obj):
+        """이미지 타입 반환"""
+        return obj.get_image_type
+    
+    def get_image_url(self, obj):
+        """이미지 URL 반환"""
+        if obj.image and obj.image.image:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.image.image.url)
+            return obj.image.image.url
+        elif obj.post_image and obj.post_image.image:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.post_image.image.url)
+            return obj.post_image.image.url
         return None
 
 class ImageCollectionSerializer(serializers.ModelSerializer):

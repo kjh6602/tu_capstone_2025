@@ -30,25 +30,44 @@ class ImageCollectionAPIView(APIView):
         
         collection_data = []
         for collection in collections:
-            items = CollectionItem.objects.filter(collection=collection).select_related('image')
+            # 모든 이미지 아이템 가져오기
+            items = CollectionItem.objects.filter(
+                collection=collection
+            ).select_related('image', 'post_image', 'post_image__post')
             
             collection_images = []
             for item in items:
-                image_data = {
-                    'id': item.image.id,
-                    'image_url': request.build_absolute_uri(item.image.image.url),
-                    'created_at': item.image.created_at,
-                    'parameters': {
-                        'seed1': item.image.seed1,
-                        'seed2': item.image.seed2,
-                        'content': item.image.content,
-                        'style': item.image.style,
-                        'c0': item.image.c0,
-                        'c1': item.image.c1,
-                        'c6': item.image.c6,
-                    }
-                }
-                collection_images.append(image_data)
+                try:
+                    # AI 생성 이미지 처리
+                    if item.image and item.image.image:
+                        image_data = {
+                            'id': item.image.id,
+                            'image_url': request.build_absolute_uri(item.image.image.url),
+                            'created_at': item.image.created_at,
+                            'type': 'generated',
+                            'parameters': {
+                                'seed1': item.image.seed1,
+                                'seed2': item.image.seed2,
+                                'content': item.image.content,
+                                'style': item.image.style,
+                                'c0': item.image.c0,
+                                'c1': item.image.c1,
+                                'c6': item.image.c6,
+                            } if hasattr(item.image, 'seed1') else None
+                        }
+                        collection_images.append(image_data)
+                    # 일반 업로드 이미지 처리
+                    elif item.post_image and item.post_image.image:
+                        image_data = {
+                            'id': item.post_image.id,
+                            'image_url': request.build_absolute_uri(item.post_image.image.url),
+                            'created_at': item.post_image.post.created_at if item.post_image.post else None,
+                            'type': 'upload',
+                            'parameters': None
+                        }
+                        collection_images.append(image_data)
+                except Exception as e:
+                    print(f"이미지 처리 중 오류 발생: {str(e)}")
             
             collection_info = {
                 'collection_id': collection.id,
@@ -66,13 +85,48 @@ class ImagePaletteExtractAPIView(APIView):
     
     def post(self, request):
         image_id = request.data.get('image_id')
+        image_type = request.data.get('type', 'generated')  # 'generated' 또는 'upload'
         k = int(request.data.get('k', 5))
         
         try:
-            generated_image = GeneratedImage.objects.get(id=image_id)
+            # 이미지 타입에 따라 처리
+            if image_type == 'generated':
+                # AI 생성 이미지 처리
+                generated_image = GeneratedImage.objects.get(id=image_id)
+                if not generated_image.image:
+                    return Response({'error': '이미지를 찾을 수 없습니다.'}, status=404)
+                image_path = generated_image.image.path
+                image_url = generated_image.image.url
+                image_info = {
+                    'id': generated_image.id,
+                    'type': 'generated',
+                    'parameters': {
+                        'seed1': generated_image.seed1,
+                        'seed2': generated_image.seed2,
+                        'content': generated_image.content,
+                        'style': generated_image.style,
+                        'c0': generated_image.c0,
+                        'c1': generated_image.c1,
+                        'c6': generated_image.c6,
+                    }
+                }
+            elif image_type == 'upload':
+                # 일반 업로드 이미지 처리
+                from blog.models import PostImage
+                post_image = PostImage.objects.get(id=image_id)
+                if not post_image.image:
+                    return Response({'error': '이미지를 찾을 수 없습니다.'}, status=404)
+                image_path = post_image.image.path
+                image_url = post_image.image.url
+                image_info = {
+                    'id': post_image.id,
+                    'type': 'upload',
+                    'parameters': None
+                }
+            else:
+                return Response({'error': '지원하지 않는 이미지 타입입니다.'}, status=400)
             
-            # 이미지 파일 경로 가져오기
-            image_path = generated_image.image.path
+            # 이미지 열기
             img = Image.open(image_path)
             
             # 색상 추출 로직
@@ -97,19 +151,23 @@ class ImagePaletteExtractAPIView(APIView):
                 hex_color = '#%02x%02x%02x' % (int(rgb[0]), int(rgb[1]), int(rgb[2]))
                 hex_palette.append(hex_color)
             
-            return Response({
+            # 응답 데이터 구성
+            response_data = {
                 'palette': palette,
                 'hex_palette': hex_palette,
                 'image_info': {
-                    'id': generated_image.id,
-                    'image_url': request.build_absolute_uri(generated_image.image.url)
+                    **image_info,
+                    'image_url': request.build_absolute_uri(image_url)
                 }
-            })
+            }
             
-        except GeneratedImage.DoesNotExist:
-            return Response({'error': '이미지를 찾을 수 없습니다.'}, status=404)
+            return Response(response_data)
+            
         except Exception as e:
-            return Response({'error': str(e)}, status=500)
+            # 이미지를 찾을 수 없는 경우와 기타 오류 통합 처리
+            error_msg = '이미지를 찾을 수 없습니다.' if 'DoesNotExist' in str(e) else str(e)
+            status_code = 404 if 'DoesNotExist' in str(e) else 500
+            return Response({'error': error_msg}, status=status_code)
 
 class PaletteExtractAPIView(APIView):
     parser_classes = [MultiPartParser, FormParser]

@@ -11,47 +11,50 @@ const CommentSection = ({
   handleAddComment,
   handleEditComment,
   handleUpdateComment,
-  handleDeleteComment
+  handleDeleteComment,
+  styles
 }) => {
   return (
-    <div className="comments-section">
-      <h3>댓글 ({comments.length})</h3>
+    <div className={styles.commentsSection}>
+      <h3 className={styles.sectionTitle}>
+        댓글 ({comments.length})
+      </h3>
       
       {/* 새 댓글 입력 */}
       {currentUser && (
-        <div className="add-comment">
+        <div className={styles.addComment}>
           <textarea
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             placeholder="댓글을 입력하세요..."
-            className="comment-input"
+            className={styles.commentInput}
           />
-          <button onClick={handleAddComment} className="add-comment-btn">
+          <button onClick={handleAddComment} className={styles.addCommentBtn}>
             댓글 추가
           </button>
         </div>
       )}
 
       {/* 댓글 목록 */}
-      <div className="comments-list">
+      <div className={styles.commentsList}>
         {comments.map((comment) => (
-          <div key={comment.id} className="comment-item">
-            <div className="comment-header">
-              <span className="comment-author">{comment.author?.username}</span>
-              <span className="comment-date">
+          <div key={comment.id} className={styles.commentItem}>
+            <div className={styles.commentHeader}>
+              <span className={styles.commentAuthor}>{comment.author?.nickname || comment.author?.username}</span>
+              <span className={styles.commentDate}>
                 {new Date(comment.created_at).toLocaleDateString()}
               </span>
               {currentUser?.id === comment.author?.id && (
-                <div className="comment-actions">
+                <div className={styles.commentActions}>
                   <button
                     onClick={() => handleEditComment(comment.id, comment.content)}
-                    className="edit-comment-btn"
+                    className={styles.editCommentBtn}
                   >
                     수정
                   </button>
                   <button
                     onClick={() => handleDeleteComment(comment.id)}
-                    className="delete-comment-btn"
+                    className={styles.deleteCommentBtn}
                   >
                     삭제
                   </button>
@@ -60,16 +63,16 @@ const CommentSection = ({
             </div>
 
             {editingCommentId === comment.id ? (
-              <div className="edit-comment">
+              <div className={styles.editComment}>
                 <textarea
                   value={editedCommentContent}
                   onChange={(e) => setEditedCommentContent(e.target.value)}
-                  className="edit-comment-input"
+                  className={styles.editCommentInput}
                 />
-                <div className="edit-comment-actions">
+                <div className={styles.editCommentActions}>
                   <button
                     onClick={() => handleUpdateComment(comment.id)}
-                    className="save-comment-btn"
+                    className={styles.saveCommentBtn}
                   >
                     저장
                   </button>
@@ -78,14 +81,14 @@ const CommentSection = ({
                       setEditingCommentId(null);
                       setEditedCommentContent("");
                     }}
-                    className="cancel-comment-btn"
+                    className={styles.cancelCommentBtn}
                   >
                     취소
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="comment-content">
+              <div className={styles.commentContent}>
                 <p>{comment.content}</p>
               </div>
             )}

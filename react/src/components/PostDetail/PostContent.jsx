@@ -1,6 +1,7 @@
 import React from 'react';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import FavoriteIcon from '@mui/icons-material/Favorite';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 
 const PostContent = ({
   post,
@@ -11,35 +12,37 @@ const PostContent = ({
   isAuthor,
   likesCount,
   isLiked,
+  viewCount,
   handleChange,
   handleFileChange,
   handleEdit,
   handleCancelEdit,
   handleUpdate,
   handleDelete,
-  handleLike
+  handleLike,
+  styles
 }) => {
   return (
     <>
       {isEditing ? (
-        <div className="edit-form">
+        <div className={styles.editForm}>
           <input
             type="text"
             name="title"
             value={editPost.title}
             onChange={handleChange}
-            className="edit-input"
+            className={styles.editInput}
           />
           <textarea
             name="content"
             value={editPost.content}
             onChange={handleChange}
-            className="edit-textarea"
+            className={styles.editTextarea}
           />
           {previewImage && (
-            <img src={previewImage} alt="Preview" className="preview-image" />
+            <img src={previewImage} alt="Preview" className={styles.previewImage} />
           )}
-          <label className="edit-file-label">
+          <label className={styles.editFileLabel}>
             이미지 선택
             <input
               type="file"
@@ -47,51 +50,55 @@ const PostContent = ({
               onChange={handleFileChange}
               accept="image/*"
               multiple
-              className="edit-file"
+              className={styles.editFile}
             />
           </label>
-          {fileName && <p className="selected-file-name">{fileName}</p>}
+          {fileName && <p className={styles.selectedFileName}>{fileName}</p>}
 
-          <div className="btn-container">
-            <button className="save-btn" onClick={handleUpdate}>저장</button>
-            <button className="cancel-btn" onClick={handleCancelEdit}>취소</button>
+          <div className={styles.btnContainer}>
+            <button className={styles.saveBtn} onClick={handleUpdate}>저장</button>
+            <button className={styles.cancelBtn} onClick={handleCancelEdit}>취소</button>
           </div>
         </div>
       ) : (
         <>
-          <div className="post-header">
-            <h1 className="post-title">{post.title}</h1>
-            <div className="post-meta">
-              <div className="post-info">
-                <span className="author">작성자: {post.author?.username}</span>
-                <span className="date">
-                  {new Date(post.created_at).toLocaleDateString()}
-                </span>
-              </div>
-              <div className="like-section">
-                <button
-                  onClick={handleLike}
-                  className="like-button"
-                  style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-                >
-                  {isLiked ? (
-                    <FavoriteIcon style={{ color: '#e74c3c' }} />
-                  ) : (
-                    <FavoriteBorderIcon style={{ color: '#666' }} />
-                  )}
-                </button>
-                <span className="like-count">{likesCount}</span>
-              </div>
-            </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
+            <h1 className={styles.postTitle} style={{ margin: 0, border: 'none', paddingBottom: 0 }}>{post.title}</h1>
             {isAuthor && (
-              <div className="author-actions">
-                <button className="edit-btn" onClick={handleEdit}>수정</button>
-                <button className="delete-btn" onClick={handleDelete}>삭제</button>
+              <div style={{ display: 'flex', gap: '8px', marginLeft: '20px' }}>
+                <button className={styles.editBtn} onClick={handleEdit}>수정</button>
+                <button className={styles.deleteBtn} onClick={handleDelete}>삭제</button>
               </div>
             )}
           </div>
+          
+          <div className={styles.postMeta}>
+            <div className={styles.postInfo}>
+              <span className={styles.author}>{post.author?.nickname || post.author?.username}</span>
+              <span className={styles.date}>
+                {new Date(post.created_at).toLocaleDateString()}
+              </span>
+            </div>
+            <div className={styles.likeSection}>
+              <button
+                onClick={handleLike}
+                className={styles.likeButton}
+              >
+                {isLiked ? (
+                  <FavoriteIcon style={{ color: '#dc3545', fontSize: '18px' }} />
+                ) : (
+                  <FavoriteBorderIcon style={{ color: '#6c757d', fontSize: '18px' }} />
+                )}
+              </button>
+              <span className={styles.likeCount}>{likesCount}</span>
+              <span className={styles.viewCount}>
+                <VisibilityIcon style={{ fontSize: '16px', marginRight: '4px' }} />
+                {viewCount}
+              </span>
+            </div>
+          </div>
 
-          <div className="post-content">
+          <div className={styles.postContent}>
             <p>{post.content}</p>
           </div>
         </>

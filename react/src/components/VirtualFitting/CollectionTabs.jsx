@@ -144,9 +144,15 @@ const CollectionTabs = ({
                       style={styles.cardImage}
                       onError={handleImageError}
                     />
-                    <div style={styles.cardContent}>
-                      <div>Style: {image.parameters.style}</div>
-                      <div>Content: {image.parameters.content}</div>
+                                          <div style={styles.cardContent}>
+                      {image.parameters ? (
+                        <>
+                          <div>Style: {image.parameters.style}</div>
+                          <div>Content: {image.parameters.content}</div>
+                        </>
+                      ) : (
+                        <div>일반 이미지</div>
+                      )}
                       {selectedImage && selectedImage.id === image.id && (
                         <div style={{ color: '#2196F3', fontWeight: 600, marginTop: '0.25rem' }}>
                           ✓ 선택됨

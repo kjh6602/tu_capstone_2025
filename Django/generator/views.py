@@ -318,6 +318,91 @@ class AddImageToCollectionView(APIView):
             return Response({'error': 'Image or Collection not found'}, status=status.HTTP_404_NOT_FOUND)
 
 @method_decorator(csrf_exempt, name='dispatch')
+class CheckImageInCollectionView(APIView):
+    """AI 생성 이미지가 컬렉션에 이미 있는지 확인하는 API"""
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        image_id = request.data.get('image_id')
+        collection_id = request.data.get('collection_id')
+        
+        try:
+            image = GeneratedImage.objects.get(id=image_id)
+            collection = ImageCollection.objects.get(id=collection_id, user=request.user)
+            
+            exists = CollectionItem.objects.filter(
+                collection=collection,
+                image=image
+            ).exists()
+            
+            return Response({'exists': exists})
+            
+        except (GeneratedImage.DoesNotExist, ImageCollection.DoesNotExist):
+            return Response({'error': 'Image or Collection not found'}, status=status.HTTP_404_NOT_FOUND)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class CheckUploadImageInCollectionView(APIView):
+    """일반 업로드 이미지가 컬렉션에 이미 있는지 확인하는 API"""
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        from blog.models import PostImage
+        
+        post_image_id = request.data.get('post_image_id')
+        collection_id = request.data.get('collection_id')
+        
+        try:
+            post_image = PostImage.objects.get(id=post_image_id)
+            collection = ImageCollection.objects.get(id=collection_id, user=request.user)
+            
+            exists = CollectionItem.objects.filter(
+                collection=collection,
+                post_image=post_image
+            ).exists()
+            
+            return Response({'exists': exists})
+            
+        except (PostImage.DoesNotExist, ImageCollection.DoesNotExist):
+            return Response({'error': 'Image or Collection not found'}, status=status.HTTP_404_NOT_FOUND)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class AddUploadImageToCollectionView(APIView):
+    """일반 업로드 이미지를 컬렉션에 저장하는 API"""
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        from blog.models import PostImage
+        
+        post_image_id = request.data.get('post_image_id')
+        collection_id = request.data.get('collection_id')
+        
+        try:
+            # PostImage 소유자 확인 (해당 포스트의 작성자인지 확인)
+            post_image = PostImage.objects.get(id=post_image_id)
+            if post_image.post.author != request.user:
+                return Response({'error': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
+            
+            collection = ImageCollection.objects.get(id=collection_id, user=request.user)
+            
+            # 이미 컬렉션에 있는지 확인
+            if CollectionItem.objects.filter(collection=collection, post_image=post_image).exists():
+                return Response({'error': 'Image already in collection'}, status=status.HTTP_400_BAD_REQUEST)
+            
+            collection_item = CollectionItem.objects.create(
+                collection=collection,
+                post_image=post_image,
+                order=collection.items.count()
+            )
+            
+            serializer = CollectionItemSerializer(collection_item, context={'request': request})
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            
+        except PostImage.DoesNotExist:
+            return Response({'error': 'Upload image not found'}, status=status.HTTP_404_NOT_FOUND)
+        except ImageCollection.DoesNotExist:
+            return Response({'error': 'Collection not found'}, status=status.HTTP_404_NOT_FOUND)
+
+@method_decorator(csrf_exempt, name='dispatch')
 class MyGeneratedImagesView(APIView):
     permission_classes = [IsAuthenticated]
     

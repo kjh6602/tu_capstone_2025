@@ -6,11 +6,13 @@ const ImageGallery = ({
   showImageParams,
   setShowSaveModal,
   setShowSaveImageModal,
-  styles
+  downloadImage,
+  styles,
+  sectionTitle
 }) => {
   return (
     <div className={styles.imageGallery}>
-      <h4 className={styles.sectionTitle}>첨부된 이미지</h4>
+      {sectionTitle && <h3 className={styles.sectionTitle}>{sectionTitle}</h3>}
       <div className={styles.imagesContainer}>
         {images.map((image, index) => (
           <div key={index} className={styles.imageItem}>
@@ -34,10 +36,14 @@ const ImageGallery = ({
                 컬렉션에 저장
               </button>
               <button
-                onClick={() => setShowSaveImageModal({ image_url: getImageUrl(image.image_url) })}
+                onClick={() => {
+                  const imageUrl = getImageUrl(image.image_url);
+                  const imageName = `generated_image_${image.seed1 || 'unknown'}_${image.seed2 || 'unknown'}`;
+                  downloadImage(imageUrl, imageName);
+                }}
                 className={styles.saveToPaletteBtn}
               >
-                이미지 저장
+                다운로드
               </button>
             </div>
           </div>

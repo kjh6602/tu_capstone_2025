@@ -29,8 +29,12 @@ export const useMypage = () => {
 
       const [u, p, l, c, cc] = results;
 
-      if (u.status === 'fulfilled') setUser(u.value.data);
-      else console.error('프로필 로드 실패:', u.reason);
+      if (u.status === 'fulfilled') {
+        console.log('사용자 정보 로딩 완료:', u.value.data);
+        setUser(u.value.data);
+      } else {
+        console.error('프로필 로드 실패:', u.reason);
+      }
 
       if (p.status === 'fulfilled') setPosts(p.value.data);
       else console.error('내 글 로드 실패:', p.reason);
@@ -94,12 +98,12 @@ export const useMypage = () => {
 
   // 프로필 수정 페이지로 이동
   const handleEditProfile = () => {
-    navigate('/mypage/edit');
+    navigate('/profile/edit');
   };
 
   // 포스트 클릭 핸들러
   const handlePostClick = (postId) => {
-    navigate(`/posts/${postId}`);
+    navigate(`/post/${postId}`);
   };
 
   // 팔레트 클릭 핸들러

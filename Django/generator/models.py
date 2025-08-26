@@ -46,15 +46,53 @@ class ImageCollection(models.Model):
         return f"{self.user.username} - {self.name}"
 
 class CollectionItem(models.Model):
-    """컬렉션과 이미지 연결"""
+    """컬렉션과 이미지 연결 (AI 생성 이미지 또는 일반 업로드 이미지)"""
     collection = models.ForeignKey(ImageCollection, related_name='items', on_delete=models.CASCADE)
-    image = models.ForeignKey(GeneratedImage, on_delete=models.CASCADE)
+    
+    # AI 생성 이미지 (기존)
+    image = models.ForeignKey(GeneratedImage, on_delete=models.CASCADE, null=True, blank=True)
+    
+    # 일반 업로드 이미지 (새로 추가)
+    post_image = models.ForeignKey('blog.PostImage', on_delete=models.CASCADE, null=True, blank=True)
+    
     order = models.PositiveIntegerField(default=0)
     added_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
         ordering = ['order', 'added_at']
-        unique_together = ['collection', 'image']
+        # image와 post_image 중 하나만 필수
+        constraints = [
+            models.CheckConstraint(
+                check=models.Q(image__isnull=False) | models.Q(post_image__isnull=False),
+                name='collection_item_has_image'
+            ),
+            models.CheckConstraint(
+                check=~(models.Q(image__isnull=False) & models.Q(post_image__isnull=False)),
+                name='collection_item_single_image'
+            ),
+        ]
     
     def __str__(self):
-        return f"{self.collection.name} - {self.image.id}"
+        if self.image:
+            return f"{self.collection.name} - Generated #{self.image.id}"
+        elif self.post_image:
+            return f"{self.collection.name} - Upload #{self.post_image.id}"
+        return f"{self.collection.name} - No Image"
+    
+    @property
+    def get_image_url(self):
+        """이미지 URL 반환 (AI 생성 또는 업로드)"""
+        if self.image:
+            return self.image.image.url
+        elif self.post_image:
+            return self.post_image.image.url
+        return None
+    
+    @property
+    def get_image_type(self):
+        """이미지 타입 반환"""
+        if self.image:
+            return 'generated'
+        elif self.post_image:
+            return 'upload'
+        return None

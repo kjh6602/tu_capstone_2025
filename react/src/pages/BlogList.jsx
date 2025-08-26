@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axiosInstance from '../components/axiosInstance';
 import '../styles/BlogList.css';
-import { getImageUrl, handleImageError } from '../utils/imageUtils';
+import { getImageUrl, getAvatarUrl, handleImageError } from '../utils/imageUtils';
 
 const BlogList = () => {
   const [posts, setPosts] = useState([]);
@@ -20,7 +20,14 @@ const BlogList = () => {
   useEffect(() => {
     axiosInstance
       .get("/blog/api/posts/")
-      .then((res) => setPosts(res.data))
+      .then((res) => {
+        console.log('불러온 게시글 데이터:', res.data);
+        // 첫 번째 게시글의 author 정보 확인
+        if (res.data.length > 0) {
+          console.log('첫 번째 게시글 author 정보:', res.data[0].author);
+        }
+        setPosts(res.data);
+      })
       .catch(() => setError("게시글을 불러오는 데 실패했습니다."))
       .finally(() => setLoading(false));
   }, []);
@@ -55,8 +62,13 @@ const BlogList = () => {
     
     if (collectionId) {
       const selectedCollectionData = collections.find(c => c.id === parseInt(collectionId));
-      if (selectedCollectionData) {
-        setCollectionImages(selectedCollectionData.items.map(item => item.image));
+      if (selectedCollectionData && selectedCollectionData.items) {
+        // image_data에서 필요한 정보 추출
+        setCollectionImages(selectedCollectionData.items.map(item => ({
+          id: item.image_data.id,
+          image: item.image_url,
+          type: item.image_type
+        })));
       }
     } else {
       setCollectionImages([]);
@@ -206,7 +218,7 @@ const BlogList = () => {
                       }}
                     >
                       <img
-                        src={image.image.startsWith('http') ? image.image : `http://localhost:8000${image.image}`}
+                        src={getImageUrl(image.image)}
                         alt={`Collection Image ${image.id}`}
                         style={{
                           width: '100%',
@@ -249,72 +261,71 @@ const BlogList = () => {
         ) : error ? (
           <p>{error}</p>
         ) : posts.length > 0 ? (
-          posts.map((post) => (
-            <div key={post.id} className="post-card" onClick={() => navigate(`/post/${post.id}`)}>
-              <h2>{post.title}</h2>
-              <p className="post-meta">
-                {post.author?.username || "알 수 없음"}   |   {new Date(post.created_at).toLocaleDateString()}
-                <span> ❤️ {post.likes_count}</span> 
-              </p>
+          posts.map((post) => {
+            // 첫 번째 이미지 찾기 (기존 업로드 이미지 우선, 없으면 첨부 이미지)
+            const firstImage = post.images && post.images.length > 0 
+              ? post.images[0].image_url 
+              : post.attached_images && post.attached_images.length > 0 
+                ? post.attached_images[0].image_url 
+                : null;
 
-              {/* 기존 업로드된 이미지 표시 */}
-              {post.images && post.images.length > 0 && (
-                <img
-                className="blog-image"
-                src={getImageUrl(post.images[0].image_url)}
-                onError={handleImageError}
-                />
-              )}
-              
-              {/* 첨부 이미지 표시 */}
-              {post.attached_images && post.attached_images.length > 0 && (
-                <div style={{ marginTop: '10px' }}>
-                  <div style={{ 
-                    display: 'grid', 
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(80px, 1fr))', 
-                    gap: '5px',
-                    maxWidth: '300px'
-                  }}>
-                    {post.attached_images.slice(0, 4).map((img, index) => (
-                      <img
-                        key={img.id}
-                        src={getImageUrl(img.image_url)}
-                        alt={`Attached ${index + 1}`}
-                        onError={handleImageError}
-                        style={{
-                          width: '100%',
-                          height: 'auto',
-                          objectFit: 'contain',
-                          borderRadius: '4px',
-                          border: '1px solid #e0e0e0'
-                        }}
-                      />
-                    ))}
-                    {post.attached_images.length > 4 && (
-                      <div style={{
-                        width: '100%',
-                        height: '80px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: '#f5f5f5',
-                        borderRadius: '4px',
-                        fontSize: '12px',
-                        color: '#666'
-                      }}>
-                        +{post.attached_images.length - 4}
-                      </div>
-                    )}
+            return (
+              <div key={post.id} className="post-card" onClick={() => navigate(`/post/${post.id}`)}>
+                {/* 이미지 섹션 */}
+                <div className="card-image-container">
+                  {firstImage ? (
+                    <img
+                      className="card-image"
+                      src={getImageUrl(firstImage)}
+                      onError={handleImageError}
+                      alt={post.title}
+                    />
+                  ) : (
+                    <div className="card-placeholder">
+                      📝
+                    </div>
+                  )}
+                  {/* 호버 시 제목 표시 */}
+                  <div className="card-title-overlay">
+                    <h3>{post.title}</h3>
                   </div>
                 </div>
-              )}
-              <div className="truncate-multiline">
-              
-              
-              <p>{post.content}</p>
-            </div>
-            </div>
-          ))
+
+                {/* 카드 하단 정보 */}
+                <div className="card-footer">
+                  <div className="card-author">
+                    <div className="author-avatar">
+                      {post.author?.avatar ? (
+                        <img 
+                          src={post.author.avatar} 
+                          alt={post.author.username}
+                          onError={(e) => {
+                            console.log('프로필 이미지 로드 실패:', post.author);
+                            handleImageError(e, '/default-avatar.svg');
+                          }}
+                        />
+                      ) : (
+                        <div className="default-avatar">
+                          {(post.author?.nickname || post.author?.username || "알").charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                    </div>
+                    <span className="author-name">{post.author?.nickname || post.author?.username || "알 수 없음"}</span>
+                  </div>
+                  <div className="card-likes">
+                    <span className="likes-item">
+                      <span className="icon-heart">♥</span>
+                      <span>{post.likes_count}</span>
+                    </span>
+                    <span className="views-item">
+                      <span className="icon-eye">⦿</span>
+                      <span>{post.view_count || 0}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })
         ) : (
           <p>게시글이 없습니다.</p>
         )}

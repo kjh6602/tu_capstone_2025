@@ -58,41 +58,52 @@ const App = () => {
           position: fixed;
           top: 60px;
           right: 0;
-          width: 200px;
+          bottom: 0;
+          width: 250px;
           height: calc(100% - 60px);
           background-color: #fff;
-          border-left: 1px solid #ddd;
-          padding: 1rem;
+          border-left: 1.5px solid rgba(230, 230, 230, 0.3);
+          padding: 2rem 1.2rem;
           box-sizing: border-box;
           z-index: 100;
+          overflow-y: auto;
+          min-height: 100vh;
+          font-family: 'Segoe UI', Arial, sans-serif;
+          box-shadow: -2px 0 8px rgba(0,0,0,0.05);
         }
         .sidebar .buttons {
           display: flex;
           flex-direction: column;
-          gap: 0.5rem;
-          margin-top: 1.5rem;
+          gap: 0.75rem;
+          margin-top: 1rem;
         }
         .sidebar button {
-          padding: 0.5rem;
+          padding: 0.75rem 1rem;
           border: none;
           background-color: #666;
           color: #ffffff;
-          border-radius: 4px;
+          border-radius: 6px;
           cursor: pointer;
           width: 100%;
           transition: background-color 0.2s;
+          font-weight: 500;
+          font-size: 0.95rem;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         }
         .sidebar button:hover {
-          background-color: #ff7733;
+          background-color: #ffaa77;
         }
         .sidebar button.active {
-          background-color: #ff543e;
+          background-color: #ff9966;
           color: #ffffff;
+          box-shadow: 0 1px 3px rgba(255,153,102,0.3);
         }
         .sidebar button.add-button {
-          margin-top: 1rem;
+          margin-top: 1.5rem;
           background-color: #ff543e;
-          font-weight: bold;
+          font-weight: 600;
+          padding: 0.85rem 1rem;
+          box-shadow: 0 2px 4px rgba(255,84,62,0.08);
         }
         .sidebar button.add-button:hover {
           background-color: #e64833;
@@ -100,30 +111,34 @@ const App = () => {
         /* 메인 콘텐츠 영역 스타일 */
         .main-content {
           margin-top: 60px;
-          margin-right: 220px;
+          margin-right: 270px;
           padding: 1rem;
         }
-        /* 팔레트 카드 그리드: 한 줄에 4개 */
+        /* 팔레트 카드 그리드: 한 줄에 5개 */
         .palette-grid {
           display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 0.7rem;
+          grid-template-columns: repeat(5, minmax(240px, 1fr));
+          row-gap: 1.5rem;
+          column-gap: 0.3rem;
+          padding: 1rem;
+          justify-items: center;
         }
         /* 카드 스타일 */
         .palette-card {
-          width: 220px;
+          width: 240px;
           background-color: #fff;
-          border: 1px solid #ddd;
-          border-radius: 8px;
+          border: 1px solid rgba(230, 230, 230, 0.2);
+          border-radius: 12px;
           overflow: hidden;
           transition: transform 0.2s;
-          margin: 0 auto;
           display: flex;
           flex-direction: column;
           cursor: pointer;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.06);
         }
         .palette-card:hover {
-          transform: scale(1.03);
+          transform: scale(1.02);
+          box-shadow: 0 4px 12px rgba(0,0,0,0.12);
         }
         /* 색상 블록 영역: 수직 나열 */
         .palette-colors {
@@ -133,7 +148,7 @@ const App = () => {
         }
         .palette-color {
           width: 100%;
-          height: 50px;
+          height: 55px;
           position: relative;
         }
         .palette-color:hover::after {
@@ -142,22 +157,24 @@ const App = () => {
           top: 50%;
           left: 50%;
           transform: translate(-50%, -50%);
-          background-color: rgba(0,0,0,0.6);
+          background-color: rgba(0,0,0,0.7);
           color: #fff;
-          padding: 5px 8px;
-          border-radius: 4px;
+          padding: 6px 10px;
+          border-radius: 6px;
           font-size: 12px;
           white-space: nowrap;
           z-index: 1;
+          font-weight: 500;
         }
         /* 카드 푸터 영역 */
         .palette-footer {
           display: flex;
           align-items: center;
-          padding: 0.5rem 0.2rem;
-          background-color: #f2f2f2;
-          border-bottom-left-radius: 8px;
-          border-bottom-right-radius: 8px;
+          padding: 0.7rem 0.8rem;
+          background-color: #fafafa;
+          border-bottom-left-radius: 12px;
+          border-bottom-right-radius: 12px;
+          border-top: 1px solid rgba(230, 230, 230, 0.2);
         }
         .like-button {
           background: none;

@@ -30,9 +30,9 @@ function App() {
         <Route path="/post/:id" element={<PostDetail />} />
         <Route path="/palette/:id" element={<PaletteDetail />} />
         <Route path="/palette/edit/:id" element={<EditPalette />}/>
-        <Route path="/mypage/" element={<Mypage />}/>
-        <Route path="/catalog/create" element={<CreatePalette />} />/
-        <Route path="/profile/edit" element={<MypageEdit />} />/
+        <Route path="/mypage" element={<Mypage />}/>
+        <Route path="/catalog/create" element={<CreatePalette />} />
+        <Route path="/profile/edit" element={<MypageEdit />} />
         <Route path="/generate" element={<ClothingGenerator />} />
         </Routes>
     </div>

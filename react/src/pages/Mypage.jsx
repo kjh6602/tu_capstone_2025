@@ -66,21 +66,77 @@ export default function MyPage() {
 
         {/* 좋아요 한 글 탭 */}
         {activeTab === 'likes' && (
-          <div>
+          <div className={styles.tabContent}>
             {likes.length === 0 ? (
-              <p>좋아요 한 글이 없습니다.</p>
+              <p style={{ 
+                textAlign: 'center', 
+                color: '#6c757d', 
+                fontSize: '16px',
+                marginTop: '40px'
+              }}>
+                좋아요 한 글이 없습니다.
+              </p>
             ) : (
-              likes.map(post => (
-                <div 
-                  key={post.id} 
-                  className={styles.card}
-                  onClick={() => handlePostClick(post.id)}
-                >
-                  <h3>{post.title}</h3>
-                  <p>{post.content.substring(0, 100)}...</p>
-                  <small>{dayjs(post.created_at).fromNow()}</small>
-                </div>
-              ))
+              <div className={styles.postsGrid}>
+                {likes.map(post => {
+                  // 첫 번째 이미지 찾기
+                  const firstImage = post.images && post.images.length > 0 
+                    ? post.images[0].image_url 
+                    : post.attached_images && post.attached_images.length > 0 
+                      ? post.attached_images[0].image_url 
+                      : null;
+
+                  return (
+                    <div 
+                      key={post.id} 
+                      className={styles.postCard}
+                      onClick={() => handlePostClick(post.id)}
+                    >
+                      {/* 이미지 섹션 */}
+                      <div className={styles.postImageContainer}>
+                        {firstImage ? (
+                          <img
+                            className={styles.postImage}
+                            src={getImageUrl(firstImage)}
+                            alt={post.title}
+                            onError={handleImageError}
+                          />
+                        ) : (
+                          <div className={styles.postPlaceholder}>
+                            📝
+                          </div>
+                        )}
+                      </div>
+
+                      {/* 콘텐츠 섹션 */}
+                      <div className={styles.postContent}>
+                        <h3 className={styles.postTitle}>{post.title}</h3>
+                        <p className={styles.postExcerpt}>
+                          {post.content.length > 150 
+                            ? `${post.content.substring(0, 150)}...`
+                            : post.content
+                          }
+                        </p>
+                                                 <div className={styles.postMeta}>
+                           <span className={styles.postDate}>
+                             {dayjs(post.created_at).fromNow()}
+                           </span>
+                           <div className={styles.postLikes}>
+                             <span className={styles.likesItem}>
+                               <span className={styles.iconHeart}>♥</span>
+                               <span>{post.likes_count || 0}</span>
+                             </span>
+                             <span className={styles.viewsItem}>
+                               <span className={styles.iconEye}>⦿</span>
+                               <span>{post.view_count || 0}</span>
+                             </span>
+                           </div>
+                         </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         )}
@@ -148,13 +204,26 @@ export default function MyPage() {
                                 className={styles.previewImage}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  showImageParams(item.image || item);
+                                  console.log('이미지 파라미터 표시 - 전체 아이템:', item);
+                                  
+                                  // AI 생성 이미지인 경우
+                                  if (item.image_type === 'generated' && item.image_data) {
+                                    showImageParams({
+                                      type: 'generated',
+                                      ...item.image_data
+                                    });
+                                  } else {
+                                    showImageParams({
+                                      type: 'upload',
+                                      ...item.image_data
+                                    });
+                                  }
                                 }}
                                 onError={handleClothingImageError}
                               />
-                              {item.original_creator && (
+                              {(item.image_data?.original_creator || item.original_creator) && (
                                 <div className={styles.creatorBadge}>
-                                  원작자: {item.original_creator}
+                                  원작자: {item.image_data?.original_creator || item.original_creator}
                                 </div>
                               )}
                             </div>
@@ -181,18 +250,42 @@ export default function MyPage() {
           <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <h3>생성 파라미터 값</h3>
             <div className={styles.paramGrid}>
-              <div><strong>Seed1:</strong> {selectedImageParams.seed1}</div>
-              <div><strong>Seed2:</strong> {selectedImageParams.seed2}</div>
-              <div><strong>Content (구조):</strong> {selectedImageParams.content}</div>
-              <div><strong>Style (스타일):</strong> {selectedImageParams.style}</div>
-              {selectedImageParams.c0 !== undefined && (
-                <div><strong>C0 (소매&사이즈):</strong> {selectedImageParams.c0}</div>
-              )}
-              {selectedImageParams.c1 !== undefined && (
-                <div><strong>C1 (드레스↔재킷):</strong> {selectedImageParams.c1}</div>
-              )}
-              {selectedImageParams.c6 !== undefined && (
-                <div><strong>C6 (목선높이):</strong> {selectedImageParams.c6}</div>
+              {selectedImageParams.type === 'generated' ? (
+                <>
+                  {selectedImageParams.seed1 !== undefined && (
+                    <div><strong>Seed1:</strong> {selectedImageParams.seed1}</div>
+                  )}
+                  {selectedImageParams.seed2 !== undefined && (
+                    <div><strong>Seed2:</strong> {selectedImageParams.seed2}</div>
+                  )}
+                  {selectedImageParams.content !== undefined && (
+                    <div><strong>Content (구조):</strong> {selectedImageParams.content}</div>
+                  )}
+                  {selectedImageParams.style !== undefined && (
+                    <div><strong>Style (스타일):</strong> {selectedImageParams.style}</div>
+                  )}
+                  {selectedImageParams.c0 !== undefined && (
+                    <div><strong>C0 (소매&사이즈):</strong> {selectedImageParams.c0}</div>
+                  )}
+                  {selectedImageParams.c1 !== undefined && (
+                    <div><strong>C1 (드레스↔재킷):</strong> {selectedImageParams.c1}</div>
+                  )}
+                  {selectedImageParams.c6 !== undefined && (
+                    <div><strong>C6 (목선높이):</strong> {selectedImageParams.c6}</div>
+                  )}
+                  {(!selectedImageParams.seed1 && !selectedImageParams.seed2 && !selectedImageParams.content && 
+                   !selectedImageParams.style && !selectedImageParams.c0 && !selectedImageParams.c1 && 
+                   !selectedImageParams.c6) && (
+                    <div className={styles.noParams}>
+                      <div>AI 생성 이미지이지만 파라미터 정보를 찾을 수 없습니다.</div>
+                      <div style={{ marginTop: '8px', fontSize: '12px', color: '#666' }}>
+                        디버그 정보: {JSON.stringify(selectedImageParams, null, 2)}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className={styles.noParams}>일반 업로드 이미지입니다.</div>
               )}
             </div>
             {selectedImageParams.original_creator && (

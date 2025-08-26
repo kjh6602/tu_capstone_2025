@@ -22,6 +22,7 @@ export const usePostDetail = () => {
   const [editedCommentContent, setEditedCommentContent] = useState("");
   const [likesCount, setLikesCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
+  const [viewCount, setViewCount] = useState(0);
   const [collections, setCollections] = useState([]);
   const [paletteCollections, setPaletteCollections] = useState([]);
   const [selectedImageParams, setSelectedImageParams] = useState(null);
@@ -48,17 +49,29 @@ export const usePostDetail = () => {
         ]);
 
         if (postRes.status === 'fulfilled') {
-          setPost(postRes.value.data);
-          setLikesCount(postRes.value.data.likes_count); 
-          setIsLiked(postRes.value.data.current_user_liked); 
+          const postData = postRes.value.data;
+          setPost(postData);
+          setLikesCount(postData.likes_count || 0); 
+          setIsLiked(postData.current_user_liked || false);
+          setViewCount(postData.view_count || 0);
           setEditPost({
-            title: postRes.value.data.title,
-            content: postRes.value.data.content,
+            title: postData.title,
+            content: postData.content,
             images: [],
           });
-          if (postRes.value.data.images.length > 0) {
-            setPreviewImage(postRes.value.data.images[0].image_url);
+          if (postData.images && postData.images.length > 0) {
+            setPreviewImage(postData.images[0].image_url);
           }
+          
+          console.log('게시글 로딩 완료:', {
+            id: postData.id,
+            title: postData.title,
+            likes_count: postData.likes_count,
+            current_user_liked: postData.current_user_liked,
+            view_count: postData.view_count,
+            images: postData.images,
+            attached_images: postData.attached_images
+          });
         }
 
         if (commentRes.status === 'fulfilled') {
@@ -138,11 +151,27 @@ export const usePostDetail = () => {
   // 좋아요 관련
   const handleLike = async () => {
     try {
+      console.log('좋아요 요청 시작:', { postId: id, currentLiked: isLiked, currentCount: likesCount });
+      
       const response = await axiosInstance.post(`/blog/api/posts/${id}/like/`);
-      setLikesCount(response.data.likes_count);
-      setIsLiked(response.data.liked);
+      
+      console.log('좋아요 응답:', response.data);
+      
+      // 응답 데이터 검증 및 설정
+      const newLikesCount = response.data.likes_count !== undefined ? response.data.likes_count : response.data.count;
+      const newLikedStatus = response.data.liked !== undefined ? response.data.liked : response.data.status;
+      
+      setLikesCount(newLikesCount);
+      setIsLiked(newLikedStatus);
+      
+      console.log('좋아요 상태 업데이트:', {
+        likes_count: newLikesCount,
+        liked: newLikedStatus
+      });
     } catch (err) {
       console.error('좋아요 처리 실패:', err);
+      console.error('에러 응답:', err.response?.data);
+      alert('좋아요 처리 중 오류가 발생했습니다.');
     }
   };
 
@@ -195,21 +224,50 @@ export const usePostDetail = () => {
   // 컬렉션 관련
   const saveImageToCollection = async (imageData, collectionId) => {
     try {
-      await axiosInstance.post(`/generator/collections/${collectionId}/images/`, {
-        seed1: imageData.seed1,
-        seed2: imageData.seed2,
-        content: imageData.content,
-        style: imageData.style,
-        c0: imageData.c0,
-        c1: imageData.c1,
-        c6: imageData.c6,
-        image_url: imageData.image_url
+      console.log('이미지 저장 시도:', { imageData, collectionId });
+      
+      // 먼저 이미지가 이미 컬렉션에 있는지 확인
+      let checkEndpoint = imageData.type === 'upload' 
+        ? '/generator/collections/check-upload-image/'
+        : '/generator/collections/check-image/';
+      
+      const checkResponse = await axiosInstance.post(checkEndpoint, {
+        [imageData.type === 'upload' ? 'post_image_id' : 'image_id']: imageData.id,
+        collection_id: collectionId
       });
+
+      // 이미 저장된 이미지인 경우
+      if (checkResponse.data.exists) {
+        alert('이미 컬렉션에 저장된 이미지입니다.');
+        setShowSaveModal(null);
+        return;
+      }
+      
+      // 이미지 저장 진행
+      if (imageData.type === 'upload') {
+        // 일반 업로드 이미지 저장
+        await axiosInstance.post('/generator/collections/add-upload-image/', {
+          post_image_id: imageData.id,
+          collection_id: collectionId
+        });
+      } else {
+        // AI 생성 이미지 저장 (기존 로직)
+        await axiosInstance.post('/generator/collections/add-image/', {
+          image_id: imageData.id,
+          collection_id: collectionId
+        });
+      }
+      
       alert('이미지가 컬렉션에 저장되었습니다!');
       setShowSaveModal(null);
     } catch (error) {
-      console.error('이미지 저장 실패:', error);
-      alert('이미지 저장에 실패했습니다.');
+      // 권한 없음 에러만 표시
+      if (error.response?.status === 403) {
+        alert('권한이 없습니다.');
+      } else if (error.response?.status !== 400) { // 400 에러는 무시 (이미 위에서 처리)
+        alert('이미지 저장에 실패했습니다.');
+        console.error('이미지 저장 실패:', error);
+      }
     }
   };
 
@@ -254,6 +312,44 @@ export const usePostDetail = () => {
     setSelectedImageParams(image);
   };
 
+  // 이미지 다운로드 함수
+  const downloadImage = async (imageUrl, imageName = 'generated_image') => {
+    try {
+      console.log('이미지 다운로드 시작:', imageUrl);
+      
+      // 이미지 fetch
+      const response = await fetch(imageUrl);
+      if (!response.ok) {
+        throw new Error('이미지를 가져올 수 없습니다.');
+      }
+      
+      // blob으로 변환
+      const blob = await response.blob();
+      
+      // 다운로드 링크 생성
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      
+      // 파일명 설정 (확장자 추가)
+      const extension = imageUrl.includes('.png') ? 'png' : 'jpg';
+      link.download = `${imageName}.${extension}`;
+      
+      // 임시로 DOM에 추가하고 클릭
+      document.body.appendChild(link);
+      link.click();
+      
+      // 정리
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      console.log('이미지 다운로드 완료');
+    } catch (error) {
+      console.error('이미지 다운로드 실패:', error);
+      alert('이미지 다운로드에 실패했습니다.');
+    }
+  };
+
   const isAuthor = currentUser?.id === post?.author?.id;
 
   return {
@@ -272,6 +368,7 @@ export const usePostDetail = () => {
     editedCommentContent,
     likesCount,
     isLiked,
+    viewCount,
     collections,
     paletteCollections,
     selectedImageParams,
@@ -305,6 +402,7 @@ export const usePostDetail = () => {
     saveImageToCollection,
     createNewCollection,
     saveImageToPaletteCollection,
-    showImageParams
+    showImageParams,
+    downloadImage
   };
 }; 

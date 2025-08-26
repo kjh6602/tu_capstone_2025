@@ -13,7 +13,13 @@ class PostImageSerializer(serializers.ModelSerializer):
         fields = ["id", "image_url"]
 
     def get_image_url(self, obj):
-        return self.context["request"].build_absolute_uri(obj.image.url)
+        if hasattr(obj, 'image') and obj.image:
+            url = self.context["request"].build_absolute_uri(obj.image.url)
+            print(f"PostImage URL 생성: {obj.image.url} -> {url}")
+            return url
+        else:
+            print(f"PostImage에 이미지가 없습니다: {obj}")
+            return None
 
 
 class CommentSerializer(serializers.ModelSerializer):
@@ -24,7 +30,23 @@ class CommentSerializer(serializers.ModelSerializer):
         fields = ["id", "content", "created_at", "updated_at", "author"]
 
     def get_author(self, obj):
-        return {"id": obj.author.id, "username": obj.author.username}
+        author_data = {
+            "id": obj.author.id, 
+            "username": obj.author.username,
+            "nickname": obj.author.nickname
+        }
+        
+        # 프로필 이미지 정보 추가
+        if obj.author.avatar:
+            request = self.context.get('request')
+            if request:
+                author_data["avatar"] = request.build_absolute_uri(obj.author.avatar.url)
+            else:
+                author_data["avatar"] = obj.author.avatar.url
+        else:
+            author_data["avatar"] = None
+            
+        return author_data
 
 
 
@@ -51,6 +73,7 @@ class PostSerializer(serializers.ModelSerializer):
             "comments",
             "likes_count",
             "current_user_liked",
+            "view_count",
         ]
 
     def get_attached_images(self, obj):
@@ -64,7 +87,23 @@ class PostSerializer(serializers.ModelSerializer):
 
     def get_author(self, obj):
         if obj.author:
-            return {"id": obj.author.id, "username": obj.author.username}
+            author_data = {
+                "id": obj.author.id, 
+                "username": obj.author.username,
+                "nickname": obj.author.nickname
+            }
+            
+            # 프로필 이미지 정보 추가
+            if obj.author.avatar:
+                request = self.context.get('request')
+                if request:
+                    author_data["avatar"] = request.build_absolute_uri(obj.author.avatar.url)
+                else:
+                    author_data["avatar"] = obj.author.avatar.url
+            else:
+                author_data["avatar"] = None
+                
+            return author_data
         return None
 
     def get_likes_count(self, obj):

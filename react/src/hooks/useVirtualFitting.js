@@ -71,10 +71,25 @@ export const useVirtualFitting = () => {
   const handleLoadImageCollection = () => {
     setImageLoading(true);
     setError(null);
-    axiosInstance
-      .get('/colorai/api/image-collections/')
-      .then(response => {
-        setImageCollections(response.data);
+    
+    // generator 컬렉션만 가져오기
+    axiosInstance.get('/generator/collections/')
+      .then((response) => {
+        // generator 컬렉션만 사용
+        const allCollections = response.data.map(collection => ({
+          collection_id: collection.id,
+          name: collection.name,
+          description: collection.description,
+          images: collection.items.map(item => ({
+            id: item.image_data.id,
+            image_url: item.image_url,
+            type: item.image_type,
+            parameters: item.image_data.parameters,
+            created_at: item.image_data.created_at
+          }))
+        }));
+        
+        setImageCollections(allCollections);
         setSelectedImageCollection(null);
       })
       .catch(err => {

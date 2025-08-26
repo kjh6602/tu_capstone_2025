@@ -37,9 +37,25 @@ const ProfileHeader = ({
           style={{ display: 'none' }}
         />
       </div>
-      <div>
-        <h2>{user?.username || '사용자'}</h2>
-        <p>{user?.email}</p>
+      <div style={{ flex: 1 }}>
+        <h2 style={{ 
+          margin: '0 0 10px 0', 
+          fontSize: '24px', 
+          fontWeight: '600', 
+          color: '#212529' 
+        }}>
+          {user?.nickname || '닉네임 없음'}
+        </h2>
+        <div style={{ marginBottom: '20px' }}>
+          <p style={{ 
+            margin: '8px 0', 
+            color: '#6c757d', 
+            fontSize: '15px',
+            textAlign: 'left'
+          }}>
+            {user?.email || '이메일 없음'}
+          </p>
+        </div>
         <button 
           onClick={handleEditProfile}
           className={styles.editProfileBtn}

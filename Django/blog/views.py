@@ -89,11 +89,34 @@ class PostViewSet(viewsets.ModelViewSet):
             return PostCreateSerializer
         return PostSerializer
 
+    def retrieve(self, request, *args, **kwargs):
+        """게시글 조회 시 조회수 증가"""
+        instance = self.get_object()
+        
+        # 사용자 정보와 IP 주소를 포함한 조회수 증가
+        user = request.user if request.user.is_authenticated else None
+        ip_address = self.get_client_ip(request)
+        instance.increase_view_count(user=user, ip_address=ip_address)
+        
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+    
+    def get_client_ip(self, request):
+        """클라이언트 IP 주소 가져오기"""
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            ip = x_forwarded_for.split(',')[0]
+        else:
+            ip = request.META.get('REMOTE_ADDR')
+        return ip
+
     def perform_create(self, serializer):
         post = serializer.save(author=self.request.user)
         # 기존 이미지 업로드 기능은 유지
-        for image in self.request.FILES.getlist("images"):
-            PostImage.objects.create(post=post, image=image)
+        print(f"업로드된 이미지 파일 개수: {len(self.request.FILES.getlist('images'))}")
+        for i, image in enumerate(self.request.FILES.getlist("images")):
+            post_image = PostImage.objects.create(post=post, image=image)
+            print(f"PostImage {i+1} 생성: {post_image.image.url}")
 
     def perform_update(self, serializer):
         post = serializer.save()
@@ -113,12 +136,17 @@ class PostViewSet(viewsets.ModelViewSet):
 
         if post.likes.filter(id=user.id).exists():
             post.likes.remove(user)
-            status = False
+            liked = False
         else:
             post.likes.add(user)
-            status = True
+            liked = True
 
-        return Response({"status": status, "count": post.likes.count()}, status=200)
+        return Response({
+            "liked": liked, 
+            "likes_count": post.likes.count(),
+            "status": liked,  # 하위 호환성을 위해 유지
+            "count": post.likes.count()  # 하위 호환성을 위해 유지
+        }, status=200)
 
 
 class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
