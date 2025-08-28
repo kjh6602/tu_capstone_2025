@@ -113,6 +113,13 @@ const BlogList = () => {
       formData.append("title", newPost.title);
       formData.append("content", newPost.content);
       newPost.images.forEach((image) => formData.append("images", image));
+      
+      // 컬렉션 이미지 ID들도 함께 전송
+      if (newPost.attached_image_ids && newPost.attached_image_ids.length > 0) {
+        newPost.attached_image_ids.forEach((imageId) => {
+          formData.append("attached_image_ids", imageId);
+        });
+      }
 
       try {
         const res = await axiosInstance.post("/blog/api/posts/", formData, {

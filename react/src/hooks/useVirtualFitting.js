@@ -159,7 +159,7 @@ export const useVirtualFitting = () => {
     }
   };
 
-  // 이미지 전송 함수
+  // 색상 전송 함수
   const handleTransfer = async () => {
     if (!imageFile && !selectedImage) {
       setError('이미지를 선택하거나 업로드해주세요.');
@@ -196,7 +196,8 @@ export const useVirtualFitting = () => {
       formData.append('new_palette', JSON.stringify(editedPalette));
 
       const res = await axiosInstance.post('/colorai/api/transfer/', formData, {
-        responseType: 'blob' // 바이너리 이미지 응답 처리
+        responseType: 'blob', // 바이너리 이미지 응답 처리
+        timeout: 180000 // 3분 (180초) 타임아웃 설정 - AI 색상 변경 처리 시간 고려
       });
       
       // blob 데이터를 URL로 변환
@@ -205,8 +206,8 @@ export const useVirtualFitting = () => {
       setResultImg(imageUrl);
       setError(null);
     } catch (err) {
-      console.error('이미지 전송 실패', err);
-      setError('이미지 전송 중 오류가 발생했습니다.');
+      console.error('색상 전송 실패', err);
+      setError('색상 전송 중 오류가 발생했습니다.');
     } finally {
       setTransferLoading(false);
     }

@@ -117,6 +117,37 @@ class PostViewSet(viewsets.ModelViewSet):
         for i, image in enumerate(self.request.FILES.getlist("images")):
             post_image = PostImage.objects.create(post=post, image=image)
             print(f"PostImage {i+1} 생성: {post_image.image.url}")
+        
+        # 컬렉션 이미지 연결 (FormData로 전송된 경우)
+        # request.data 타입에 따라 안전하게 처리
+        attached_image_ids = []
+        if hasattr(self.request.data, 'getlist'):
+            # QueryDict인 경우 (FormData로 전송됨)
+            attached_image_ids = self.request.data.getlist('attached_image_ids')
+        elif isinstance(self.request.data, dict) and 'attached_image_ids' in self.request.data:
+            # 일반 dict인 경우 (JSON으로 전송됨)
+            ids_data = self.request.data.get('attached_image_ids', [])
+            if isinstance(ids_data, list):
+                attached_image_ids = ids_data
+            else:
+                attached_image_ids = [ids_data] if ids_data else []
+        
+        if attached_image_ids:
+            try:
+                # 문자열을 정수로 변환
+                image_ids = [int(id_str) for id_str in attached_image_ids]
+                print(f"첨부된 이미지 ID들: {image_ids}")
+                
+                # 사용자 본인의 이미지인지 확인하고 연결
+                from generator.models import GeneratedImage
+                valid_images = GeneratedImage.objects.filter(
+                    id__in=image_ids,
+                    user=self.request.user
+                )
+                post.attached_images.set(valid_images)
+                print(f"컬렉션 이미지 {valid_images.count()}개가 게시글에 연결되었습니다.")
+            except (ValueError, TypeError) as e:
+                print(f"이미지 ID 변환 오류: {e}")
 
     def perform_update(self, serializer):
         post = serializer.save()

@@ -81,7 +81,7 @@ const PaletteEditor = ({
               cursor: transferLoading ? 'not-allowed' : 'pointer'
             }}
           >
-            {transferLoading ? '전송 중...' : '이미지 전송'}
+            {transferLoading ? '전송 중...' : '색상 전송'}
           </button>
         </>
       ) : (

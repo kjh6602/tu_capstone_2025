@@ -12,7 +12,7 @@ export const DESIGNER_PARAMS = {
   },
   c6: {
     label: "네크라인",
-    description: "보수적/높은 목 ← → 개방적/낮은 목",
+    description: "개방적/낮은 목 ← → 보수적/높은 목",
     min: 0, max: 10, step: 0.5
   }
 };
