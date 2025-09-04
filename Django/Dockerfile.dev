@@ -1,0 +1,32 @@
+# Django 개발용 Dockerfile
+FROM python:3.11-slim
+
+# 작업 디렉토리 설정
+WORKDIR /app
+
+# 시스템 패키지 업데이트 및 필요한 패키지 설치
+RUN apt-get update && apt-get install -y \
+    postgresql-client \
+    gcc \
+    postgresql-server-dev-all \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python 의존성 설치
+COPY ../requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 개발용 추가 패키지 설치
+RUN pip install ipdb pytest-django
+
+# 환경변수 설정
+ENV PYTHONUNBUFFERED=1
+ENV DJANGO_SETTINGS_MODULE=Capstone_Django.settings
+
+# 포트 노출
+EXPOSE 8000
+
+# 개발 서버 실행
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+
+
+

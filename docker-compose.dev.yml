@@ -1,0 +1,71 @@
+# 개발 환경용 Docker Compose
+version: '3.8'
+
+services:
+  # PostgreSQL 데이터베이스
+  db:
+    image: postgres:15-alpine
+    container_name: capstone_db_dev
+    environment:
+      POSTGRES_DB: capstone_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: devpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+    networks:
+      - capstone_network_dev
+
+  # Django 백엔드 (개발 모드)
+  django:
+    build:
+      context: ./Django
+      dockerfile: Dockerfile.dev
+    container_name: capstone_django_dev
+    environment:
+      - SECRET_KEY=dev-secret-key
+      - DATABASE_NAME=capstone_dev
+      - DATABASE_USER=postgres
+      - DATABASE_PASSWORD=devpassword
+      - DATABASE_HOST=db
+      - DATABASE_PORT=5432
+      - DJANGO_SETTINGS_MODULE=Capstone_Django.settings
+      - DEBUG=True
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./Django:/app
+      - ./ClothingGAN:/app/ClothingGAN
+    networks:
+      - capstone_network_dev
+    depends_on:
+      - db
+    command: python manage.py runserver 0.0.0.0:8000
+
+  # React 개발 서버
+  frontend:
+    build:
+      context: ./react
+      dockerfile: Dockerfile.dev
+    container_name: capstone_frontend_dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./react:/app
+      - /app/node_modules
+    networks:
+      - capstone_network_dev
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+
+volumes:
+  postgres_data_dev:
+    driver: local
+
+networks:
+  capstone_network_dev:
+    driver: bridge
+
+
+
