@@ -41,7 +41,7 @@ const CreatePalette = () => {
     <div style={styles.container}>
       <h1 style={styles.heading}>Create a Palette</h1>
       <div style={styles.palette}>
-        {colors.map((color, index) => (
+        {Array.isArray(colors) && colors.map((color, index) => (
           <div
             key={index}
             style={{

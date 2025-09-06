@@ -95,7 +95,6 @@ const styles = {
     display: 'inline-block',
     background: '#ff543e',
     color: '#fff',
-    border: '1px solid #ff543e',
     border: 'none',
     borderRadius: '8px',
     padding: '8px 22px',

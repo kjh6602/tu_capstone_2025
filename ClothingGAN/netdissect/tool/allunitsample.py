@@ -6,12 +6,12 @@ subject to filtering, sorting, or intervention.
 import torch, numpy, os, argparse, sys, shutil, errno, numbers
 from PIL import Image
 from torch.utils.data import TensorDataset
-from netdissect.zdataset import standard_z_sample
-from netdissect.progress import default_progress, verbose_progress
-from netdissect.autoeval import autoimport_eval
-from netdissect.workerpool import WorkerBase, WorkerPool
-from netdissect.nethook import retain_layers
-from netdissect.runningstats import RunningTopK
+from ..zdataset import standard_z_sample
+from ..progress import default_progress, verbose_progress
+from ..autoeval import autoimport_eval
+from ..workerpool import WorkerBase, WorkerPool
+from ..nethook import retain_layers
+from ..runningstats import RunningTopK
 
 def main():
     parser = argparse.ArgumentParser(description='GAN sample making utility')

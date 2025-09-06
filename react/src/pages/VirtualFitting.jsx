@@ -297,7 +297,7 @@ function VirtualFitting() {
                       overflowY: 'auto',
                       padding: '0.3rem'
                     }}>
-                      {selectedPalette.map((hex, index) => (
+                      {Array.isArray(selectedPalette) && selectedPalette.map((hex, index) => (
                         <div key={index} style={{
                           display: 'flex',
                           flexDirection: 'column',

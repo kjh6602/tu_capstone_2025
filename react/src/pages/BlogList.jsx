@@ -23,10 +23,10 @@ const BlogList = () => {
       .then((res) => {
         console.log('불러온 게시글 데이터:', res.data);
         // 첫 번째 게시글의 author 정보 확인
-        if (res.data.length > 0) {
+        if (Array.isArray(res.data) && res.data.length > 0) {
           console.log('첫 번째 게시글 author 정보:', res.data[0].author);
         }
-        setPosts(res.data);
+        setPosts(Array.isArray(res.data) ? res.data : []);
       })
       .catch(() => setError("게시글을 불러오는 데 실패했습니다."))
       .finally(() => setLoading(false));
@@ -38,7 +38,7 @@ const BlogList = () => {
     setCollectionLoading(true);
     try {
       const res = await axiosInstance.get('/generator/collections/');
-      setCollections(res.data);
+      setCollections(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('컬렉션 로드 실패:', err);
     } finally {
@@ -64,11 +64,11 @@ const BlogList = () => {
       const selectedCollectionData = collections.find(c => c.id === parseInt(collectionId));
       if (selectedCollectionData && selectedCollectionData.items) {
         // image_data에서 필요한 정보 추출
-        setCollectionImages(selectedCollectionData.items.map(item => ({
+        setCollectionImages(Array.isArray(selectedCollectionData.items) ? selectedCollectionData.items.map(item => ({
           id: item.image_data.id,
           image: item.image_url,
           type: item.image_type
-        })));
+        })) : []);
       }
     } else {
       setCollectionImages([]);
@@ -181,7 +181,7 @@ const BlogList = () => {
                 }}
               >
                 <option value="">컬렉션을 선택하세요</option>
-                {collections.map(collection => (
+                {Array.isArray(collections) && collections.map(collection => (
                   <option key={collection.id} value={collection.id}>
                     {collection.name} ({collection.items.length}개 이미지)
                   </option>
@@ -210,7 +210,7 @@ const BlogList = () => {
                   padding: '10px',
                   backgroundColor: '#f9f9f9'
                 }}>
-                  {collectionImages.map(image => (
+                  {Array.isArray(collectionImages) && collectionImages.map(image => (
                     <div
                       key={image.id}
                       onClick={() => handleImageSelect(image.id)}
@@ -268,7 +268,7 @@ const BlogList = () => {
         ) : error ? (
           <p>{error}</p>
         ) : posts.length > 0 ? (
-          posts.map((post) => {
+          Array.isArray(posts) && posts.map((post) => {
             // 첫 번째 이미지 찾기 (기존 업로드 이미지 우선, 없으면 첨부 이미지)
             const firstImage = post.images && post.images.length > 0 
               ? post.images[0].image_url 

@@ -8,15 +8,17 @@ from palette.models import Palette,PaletteLike,PaletteCollection
 from .serializers import PaletteSerializer
 from django.db.models import Sum , Value
 
-class CreatePaletteView(generics.CreateAPIView):
+class CreatePaletteView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request, *args, **kwargs):
-        colors = request.data['colors']
+        colors = request.data.get('colors', [])
         serializer = PaletteSerializer(data={'colors': colors}, context={'request': request})
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response('summit palette', status=status.HTTP_201_CREATED)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message': 'Palette created successfully'}, status=status.HTTP_201_CREATED)
+        else:
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class ReadPaletteView(generics.ListAPIView):

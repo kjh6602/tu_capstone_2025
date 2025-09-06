@@ -200,9 +200,9 @@ export const usePostDetail = () => {
       const response = await axiosInstance.put(`/blog/api/comments/${commentId}/`, {
         content: editedCommentContent,
       });
-      setComments(comments.map(comment => 
+      setComments(Array.isArray(comments) ? comments.map(comment => 
         comment.id === commentId ? response.data : comment
-      ));
+      ) : []);
       setEditingCommentId(null);
       setEditedCommentContent("");
     } catch (err) {

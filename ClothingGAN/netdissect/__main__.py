@@ -1,15 +1,15 @@
 import torch, sys, os, argparse, textwrap, numbers, numpy, json, PIL
 from torchvision import transforms
 from torch.utils.data import TensorDataset
-from netdissect.progress import verbose_progress, print_progress
-from netdissect import InstrumentedModel, BrodenDataset, dissect
-from netdissect import MultiSegmentDataset, GeneratorSegRunner
-from netdissect import ImageOnlySegRunner
-from netdissect.parallelfolder import ParallelImageFolders
-from netdissect.zdataset import z_dataset_for_model
-from netdissect.autoeval import autoimport_eval
-from netdissect.modelconfig import create_instrumented_model
-from netdissect.pidfile import exit_if_job_done, mark_job_done
+from .progress import verbose_progress, print_progress
+from . import InstrumentedModel, BrodenDataset, dissect
+from . import MultiSegmentDataset, GeneratorSegRunner
+from . import ImageOnlySegRunner
+from .parallelfolder import ParallelImageFolders
+from .zdataset import z_dataset_for_model
+from .autoeval import autoimport_eval
+from .modelconfig import create_instrumented_model
+from .pidfile import exit_if_job_done, mark_job_done
 
 help_epilog = '''\
 Example: to dissect three layers of the pretrained alexnet in torchvision:
@@ -130,10 +130,10 @@ def main():
 
     # Special case: download flag without model to test.
     if args.model is None and args.download:
-        from netdissect.broden import ensure_broden_downloaded
+        from .broden import ensure_broden_downloaded
         for resolution in [224, 227, 384]:
             ensure_broden_downloaded(args.segments, resolution, 1)
-        from netdissect.segmenter import ensure_upp_segmenter_downloaded
+        from .segmenter import ensure_upp_segmenter_downloaded
         ensure_upp_segmenter_downloaded('dataset/segmodel')
         sys.exit(0)
 

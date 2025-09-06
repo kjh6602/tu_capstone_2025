@@ -21,6 +21,10 @@ def serve_react_frontend(request):
         return render(request, index_file) 
     return JsonResponse({"error": "React build files not found"}, status=404)
 
+def health_check(request):
+    """Health check endpoint for Docker"""
+    return JsonResponse({"status": "healthy", "django": "ok"})
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("blog/", include("blog.urls")),
@@ -33,6 +37,8 @@ urlpatterns = [
     path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/logout/", TokenBlacklistView.as_view(), name="logout"),
     path("generator/", include("generator.urls")),
+    # Health check for Docker
+    path("health/", health_check, name="health_check"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) 
 
 if settings.DEBUG:

@@ -3,9 +3,9 @@
 import os, torch, numpy, json, glob
 import skimage.morphology
 from collections import OrderedDict
-from netdissect import upsegmodel
-from netdissect import segmodel as segmodel_module
-from netdissect.easydict import EasyDict
+from . import upsegmodel
+from . import segmodel as segmodel_module
+from .easydict import EasyDict
 from urllib.request import urlretrieve
 
 class BaseSegmenter:
@@ -251,7 +251,7 @@ class UnifiedParsingSegmenter(BaseSegmenter):
             else:
                 mask = torch.max(mask, mask2)
             result = result + (part_pred[i][:, local_index])
-        assert result is not 0, 'unrecognized class %d' % classnum
+        assert result != 0, 'unrecognized class %d' % classnum
         return result, mask
 
     def expand_segment_quad(self, segs, segdiv='quad'):

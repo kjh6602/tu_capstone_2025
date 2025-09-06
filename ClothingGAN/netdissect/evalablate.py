@@ -1,13 +1,13 @@
 import torch, sys, os, argparse, textwrap, numbers, numpy, json, PIL
 from torchvision import transforms
 from torch.utils.data import TensorDataset
-from netdissect.progress import default_progress, post_progress, desc_progress
-from netdissect.progress import verbose_progress, print_progress
-from netdissect.nethook import edit_layers
-from netdissect.zdataset import standard_z_sample
-from netdissect.autoeval import autoimport_eval
-from netdissect.easydict import EasyDict
-from netdissect.modelconfig import create_instrumented_model
+from .progress import default_progress, post_progress, desc_progress
+from .progress import verbose_progress, print_progress
+from .nethook import edit_layers
+from .zdataset import standard_z_sample
+from .autoeval import autoimport_eval
+from .easydict import EasyDict
+from .modelconfig import create_instrumented_model
 
 help_epilog = '''\
 Example:

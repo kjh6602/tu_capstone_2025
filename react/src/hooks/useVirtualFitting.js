@@ -76,18 +76,18 @@ export const useVirtualFitting = () => {
     axiosInstance.get('/generator/collections/')
       .then((response) => {
         // generator 컬렉션만 사용
-        const allCollections = response.data.map(collection => ({
+        const allCollections = Array.isArray(response.data) ? response.data.map(collection => ({
           collection_id: collection.id,
           name: collection.name,
           description: collection.description,
-          images: collection.items.map(item => ({
+          images: Array.isArray(collection.items) ? collection.items.map(item => ({
             id: item.image_data.id,
             image_url: item.image_url,
             type: item.image_type,
             parameters: item.image_data.parameters,
             created_at: item.image_data.created_at
-          }))
-        }));
+          })) : []
+        })) : [];
         
         setImageCollections(allCollections);
         setSelectedImageCollection(null);
@@ -146,7 +146,7 @@ export const useVirtualFitting = () => {
         const res = await axiosInstance.post('/colorai/api/palette/', formData);
         setPalette(res.data.palette);
         setEditedPalette(res.data.palette);
-        const hexColors = res.data.palette.map(color => rgbToHex(color[0], color[1], color[2]));
+        const hexColors = Array.isArray(res.data.palette) ? res.data.palette.map(color => rgbToHex(color[0], color[1], color[2])) : [];
         setSelectedPalette(hexColors);
       } catch (err) {
         console.error('팔레트 추출 실패', err);

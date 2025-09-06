@@ -6,13 +6,13 @@ and apply semantic segmentation on the output.
 import torch, numpy, os, argparse, sys, shutil
 from PIL import Image
 from torch.utils.data import TensorDataset
-from netdissect.zdataset import standard_z_sample, z_dataset_for_model
-from netdissect.progress import default_progress, verbose_progress
-from netdissect.autoeval import autoimport_eval
-from netdissect.workerpool import WorkerBase, WorkerPool
-from netdissect.nethook import edit_layers, retain_layers
-from netdissect.segviz import segment_visualization
-from netdissect.segmenter import UnifiedParsingSegmenter
+from ..zdataset import standard_z_sample, z_dataset_for_model
+from ..progress import default_progress, verbose_progress
+from ..autoeval import autoimport_eval
+from ..workerpool import WorkerBase, WorkerPool
+from ..nethook import edit_layers, retain_layers
+from ..segviz import segment_visualization
+from ..segmenter import UnifiedParsingSegmenter
 from scipy.io import savemat
 
 def main():

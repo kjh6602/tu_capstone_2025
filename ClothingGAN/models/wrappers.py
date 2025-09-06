@@ -15,9 +15,9 @@ import os
 import random
 from pathlib import Path
 from types import SimpleNamespace
-from utils import download_ckpt
-from config import Config
-from netdissect import proggan, zdataset
+from ..utils import download_ckpt
+from ..config import Config
+from ..netdissect import proggan, zdataset
 from . import biggan
 from . import stylegan
 from . import stylegan2
@@ -716,7 +716,7 @@ def get_instrumented_model(name, output_class, layers, device, **kwargs):
     if hasattr(model, 'use_z'):
         model.use_z()
 
-    from netdissect.modelconfig import create_instrumented_model
+    from ..netdissect.modelconfig import create_instrumented_model
     inst = create_instrumented_model(SimpleNamespace(
         model = model,
         layers = layers,

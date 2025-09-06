@@ -31,7 +31,7 @@ const App = () => {
     }
     axiosInstance.get('/palette/api/read/', { params })
       .then(response => {
-        setPalettes(response.data);
+        setPalettes(Array.isArray(response.data) ? response.data : []);
         setLoading(false);
       })
       .catch(error => {
@@ -229,7 +229,7 @@ const App = () => {
               <div className="no-data">현재 저장된 팔레트가 없습니다.</div>
             ) : (
               <div className="palette-grid">
-                {palettes.map(palette => (
+                {Array.isArray(palettes) && palettes.map(palette => (
                   <PaletteWithFooter
                     key={palette.id}
                     id={palette.id}
@@ -295,7 +295,7 @@ const PaletteWithFooter = ({ id, colors, like, liked, created }) => {
   return (
     <div className="palette-card" onClick={handleCardClick}>
       <div className="palette-colors">
-        {colors.map((color, idx) => (
+        {Array.isArray(colors) && colors.map((color, idx) => (
           <div
             key={`${color}-${idx}`}
             className="palette-color"

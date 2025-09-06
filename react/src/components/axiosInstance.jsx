@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: "http://127.0.0.1:8000",
+  baseURL: window.location.origin, // 자동으로 현재 도메인 감지 (배포용)
   timeout: 60000,
   //headers: {
     //"Content-Type": "application/json",

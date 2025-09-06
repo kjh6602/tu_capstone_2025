@@ -2,8 +2,8 @@ import os
 import torch
 import numpy as np
 from PIL import Image
-from models import get_instrumented_model
-from config import Config
+from .models import get_instrumented_model
+from .config import Config
 
 # 출력 디렉토리 생성
 output_dir = 'data/lookbook_inversion/images'

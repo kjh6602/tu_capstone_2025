@@ -14,7 +14,7 @@ import torch.nn.functional as F
 
 from jactorch.utils.unittest import TorchTestCase
 
-from prroi_pool import PrRoIPool2D
+from .prroi_pool import PrRoIPool2D
 
 
 class TestPrRoIPool2D(TorchTestCase):

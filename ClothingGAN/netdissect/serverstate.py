@@ -1,11 +1,11 @@
 import os, torch, numpy, base64, json, re, threading, random
 from torch.utils.data import TensorDataset, DataLoader
 from collections import defaultdict
-from netdissect.easydict import EasyDict
-from netdissect.modelconfig import create_instrumented_model
-from netdissect.runningstats import RunningQuantile
-from netdissect.dissection import safe_dir_name
-from netdissect.zdataset import z_sample_for_model
+from .easydict import EasyDict
+from .modelconfig import create_instrumented_model
+from .runningstats import RunningQuantile
+from .dissection import safe_dir_name
+from .zdataset import z_sample_for_model
 from PIL import Image
 from io import BytesIO
 

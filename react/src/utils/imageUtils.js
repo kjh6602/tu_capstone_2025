@@ -61,7 +61,7 @@ export const getImageUrl = (imageUrl) => {
   }
   
   // 상대 경로인 경우 백엔드 서버 URL 추가
-  const baseUrl = 'http://127.0.0.1:8000';
+  const baseUrl = window.location.origin; // 배포 환경 자동 감지
   
   // 슬래시로 시작하지 않는 경우 추가
   const cleanPath = imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`;

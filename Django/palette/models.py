@@ -3,7 +3,7 @@ from accounts.models import User
 
 class Palette(models.Model):
     id = models.AutoField(primary_key=True)
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)  # 익명 사용자 허용
     color1 = models.CharField(max_length=7)
     color2 = models.CharField(max_length=7)
     color3 = models.CharField(max_length=7)

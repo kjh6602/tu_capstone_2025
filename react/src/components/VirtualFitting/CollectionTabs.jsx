@@ -60,16 +60,16 @@ const CollectionTabs = ({
             </p>
           )}
           <div style={styles.cardList}>
-            {collections.map(item => (
+            {Array.isArray(collections) && collections.map(item => (
               <div
                 key={item.collection_id}
                 style={styles.card}
                 onClick={() => {
-                  setEditedPalette(item.colors.map(hexToRgb));
-                  setSelectedPalette(item.colors);
+                  setEditedPalette(Array.isArray(item.colors) ? item.colors.map(hexToRgb) : []);
+                  setSelectedPalette(Array.isArray(item.colors) ? item.colors : []);
                 }}
               >
-                {item.colors.map((hex, idx) => (
+                {Array.isArray(item.colors) && item.colors.map((hex, idx) => (
                   <div
                     key={idx}
                     style={{
@@ -103,7 +103,7 @@ const CollectionTabs = ({
                 </p>
               )}
               <div style={styles.cardList}>
-                {imageCollections.map(collection => (
+                {Array.isArray(imageCollections) && imageCollections.map(collection => (
                   <div
                     key={collection.collection_id}
                     style={styles.collectionCard}
@@ -129,7 +129,7 @@ const CollectionTabs = ({
                 {selectedImageCollection.name}
               </h4>
               <div style={styles.cardList}>
-                {selectedImageCollection.images.map(image => (
+                {Array.isArray(selectedImageCollection.images) && selectedImageCollection.images.map(image => (
                   <div
                     key={image.id}
                     style={{

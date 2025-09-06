@@ -13,17 +13,17 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg as FigureCanvas
 import matplotlib.gridspec as gridspec
 from scipy.ndimage.morphology import binary_dilation
 
-import netdissect.zdataset
-import netdissect.nethook
-from netdissect.dissection import safe_dir_name
-from netdissect.progress import verbose_progress, default_progress
-from netdissect.progress import print_progress, desc_progress, post_progress
-from netdissect.easydict import EasyDict
-from netdissect.workerpool import WorkerPool, WorkerBase
-from netdissect.runningstats import RunningQuantile
-from netdissect.pidfile import pidfile_taken
-from netdissect.modelconfig import create_instrumented_model
-from netdissect.autoeval import autoimport_eval
+from . import zdataset
+from . import nethook
+from .dissection import safe_dir_name
+from .progress import verbose_progress, default_progress
+from .progress import print_progress, desc_progress, post_progress
+from .easydict import EasyDict
+from .workerpool import WorkerPool, WorkerBase
+from .runningstats import RunningQuantile
+from .pidfile import pidfile_taken
+from .modelconfig import create_instrumented_model
+from .autoeval import autoimport_eval
 
 def main():
     parser = argparse.ArgumentParser(description='ACE optimization utility',

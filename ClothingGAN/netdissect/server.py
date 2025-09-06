@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 
 import argparse, connexion, os, sys, yaml, json, socket
-from netdissect.easydict import EasyDict
+from .easydict import EasyDict
 from flask import send_from_directory, redirect
 from flask_cors import CORS
 
 
-from netdissect.serverstate import DissectionProject
+from .serverstate import DissectionProject
 
 __author__ = 'Hendrik Strobelt, David Bau'
 

@@ -14,8 +14,8 @@ root_dir = django_dir.parent
 clothing_gan_path = root_dir / 'ClothingGAN'
 sys.path.append(str(clothing_gan_path))
 
-from models import get_instrumented_model
-from config import Config
+from ClothingGAN.models import get_instrumented_model
+from ClothingGAN.config import Config
 
 # --- 설정값 ---
 # decomposition.py 와 clothing.py 를 참조하여 설정값 구성

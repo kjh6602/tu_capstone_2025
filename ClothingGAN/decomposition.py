@@ -26,10 +26,10 @@ from types import SimpleNamespace
 import scipy
 from scipy.cluster.vq import kmeans
 from tqdm import trange
-from netdissect.nethook import InstrumentedModel
-from config import Config
-from estimators import get_estimator
-from models import get_instrumented_model
+from .netdissect.nethook import InstrumentedModel
+from .config import Config
+from .estimators import get_estimator
+from .models import get_instrumented_model
 
 SEED_SAMPLING = 1
 SEED_RANDOM_DIRS = 2

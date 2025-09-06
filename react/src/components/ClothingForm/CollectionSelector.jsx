@@ -36,8 +36,8 @@ const CollectionSelector = ({
             border: '1px solid #ddd' 
           }}
         >
-          <option value="">컬렉션을 선택하세요</option>
-          {collections.map(collection => (
+          <option value="">컬렉션을 선택하세요</option        >
+          {Array.isArray(collections) && collections.map(collection => (
             <option key={collection.id} value={collection.id}>
               {collection.name}
             </option>

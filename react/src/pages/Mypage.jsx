@@ -78,7 +78,7 @@ export default function MyPage() {
               </p>
             ) : (
               <div className={styles.postsGrid}>
-                {likes.map(post => {
+                {Array.isArray(likes) && likes.map(post => {
                   // 첫 번째 이미지 찾기
                   const firstImage = post.images && post.images.length > 0 
                     ? post.images[0].image_url 
@@ -148,13 +148,13 @@ export default function MyPage() {
               <p>저장된 팔레트 컬렉션이 없습니다.</p>
             ) : (
               <div className={styles.paletteGrid}>
-                {collections.map(item => (
+                {Array.isArray(collections) && collections.map(item => (
                   <div
                     key={item.collection_id}
                     className={styles.paletteCard}
                     onClick={() => handlePaletteClick(item.collection_id)}
                   >
-                    {item.colors.map((hex, idx) => (
+                    {Array.isArray(item.colors) && item.colors.map((hex, idx) => (
                       <div
                         key={idx}
                         style={{
@@ -178,7 +178,7 @@ export default function MyPage() {
               <p>저장된 의상 컬렉션이 없습니다.</p>
             ) : (
               <div className={styles.clothingGrid}>
-                {clothingCollections.map(collection => (
+                {Array.isArray(clothingCollections) && clothingCollections.map(collection => (
                   <div
                     key={collection.id}
                     className={styles.clothingCollectionCard}
@@ -190,7 +190,7 @@ export default function MyPage() {
                       <span>{dayjs(collection.created_at).fromNow()}</span>
                     </div>
                     
-                    {collection.items && collection.items.length > 0 && (
+                    {Array.isArray(collection.items) && collection.items.length > 0 && (
                       <div className={styles.imagePreview}>
                         {collection.items.slice(0, 3).map((item, index) => {
                           console.log(`의상 컬렉션 아이템 ${index} 전체:`, item);
@@ -229,7 +229,7 @@ export default function MyPage() {
                             </div>
                           );
                         })}
-                        {collection.items.length > 3 && (
+                        {Array.isArray(collection.items) && collection.items.length > 3 && (
                           <div className={styles.moreImages}>
                             +{collection.items.length - 3}개 더
                           </div>

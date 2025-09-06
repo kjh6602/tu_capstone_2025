@@ -95,7 +95,7 @@ const PostDetail = () => {
             <div className={styles.imageGallery}>
               <h3 className={styles.sectionTitle}>업로드 이미지</h3>
               <div className={styles.imagesContainer}>
-                {post.images.map((image, index) => (
+                {Array.isArray(post.images) && post.images.map((image, index) => (
                   <div key={index} className={styles.imageItem}>
                                          <img
                        className={styles.postImage}

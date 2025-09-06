@@ -17,13 +17,46 @@ from django.core.files.base import ContentFile
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 
-try:
-    from clothing import generate_image, generate_image_with_validation
-    print("[DEBUG] ClothingGAN 모듈 import 성공")
-except ImportError as e:
-    print(f"[WARNING] ClothingGAN import 실패: {e}")
-    from clothing import generate_image
-    generate_image_with_validation = None
+# ClothingGAN Lazy Loading (메모리 절약)
+generate_image = None
+generate_image_with_validation = None
+CLOTHINGGAN_AVAILABLE = None
+
+def load_clothinggan():
+    """필요할 때만 ClothingGAN 로드"""
+    global generate_image, generate_image_with_validation, CLOTHINGGAN_AVAILABLE
+    
+    if CLOTHINGGAN_AVAILABLE is not None:
+        return CLOTHINGGAN_AVAILABLE
+    
+    try:
+        from ClothingGAN.clothing import generate_image as _gen_img, generate_image_with_validation as _gen_img_val
+        generate_image = _gen_img
+        generate_image_with_validation = _gen_img_val
+        print("[DEBUG] ClothingGAN 모듈 lazy loading 성공")
+        CLOTHINGGAN_AVAILABLE = True
+        return True
+    except ImportError as e:
+        print(f"[WARNING] ClothingGAN lazy loading 실패: {e}")
+        try:
+            from ClothingGAN.clothing import generate_image as _gen_img
+            generate_image = _gen_img
+            generate_image_with_validation = None
+            CLOTHINGGAN_AVAILABLE = True
+            return True
+        except ImportError as e2:
+            print(f"[ERROR] ClothingGAN 완전 실패: {e2}")
+            # 더미 함수로 대체
+            def dummy_generate_image(*args, **kwargs):
+                from PIL import Image
+                import numpy as np
+                img_array = np.full((200, 200, 3), [255, 0, 0], dtype=np.uint8)
+                return Image.fromarray(img_array)
+            
+            generate_image = dummy_generate_image
+            generate_image_with_validation = None
+            CLOTHINGGAN_AVAILABLE = False
+            return False
 
 from .models import GeneratedImage, ImageCollection, CollectionItem
 from .serializers import (
@@ -96,6 +129,13 @@ class GenerateImageView(APIView):
     parser_classes = [JSONParser]
 
     def post(self, request):
+        # ClothingGAN lazy loading
+        if not load_clothinggan():
+            return Response({
+                "error": "ClothingGAN 모듈을 로드할 수 없습니다",
+                "message": "AI 모델이 일시적으로 사용할 수 없습니다"
+            }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        
         data = request.data
         
         # 원본 파라미터 수집
