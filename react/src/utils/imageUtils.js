@@ -15,22 +15,27 @@ export const getClothingImageUrl = (item) => {
     imageUrl = item.image_url;
     console.log('item.image_url에서 찾음:', imageUrl);
   }
-  // 2. item.image.image_url (중첩 객체)
+  // 2. item.image_data.image_url (AI 생성 이미지)
+  else if (item.image_data?.image_url) {
+    imageUrl = item.image_data.image_url;
+    console.log('item.image_data.image_url에서 찾음:', imageUrl);
+  }
+  // 3. item.image.image_url (중첩 객체)
   else if (item.image?.image_url) {
     imageUrl = item.image.image_url;
     console.log('item.image.image_url에서 찾음:', imageUrl);
   }
-  // 3. item.image.url (다른 필드명)
+  // 4. item.image.url (다른 필드명)
   else if (item.image?.url) {
     imageUrl = item.image.url;
     console.log('item.image.url에서 찾음:', imageUrl);
   }
-  // 4. item.image.src (또 다른 필드명)
+  // 5. item.image.src (또 다른 필드명)
   else if (item.image?.src) {
     imageUrl = item.image.src;
     console.log('item.image.src에서 찾음:', imageUrl);
   }
-  // 5. item.url (직접 url)
+  // 6. item.url (직접 url)
   else if (item.url) {
     imageUrl = item.url;
     console.log('item.url에서 찾음:', imageUrl);
@@ -40,6 +45,9 @@ export const getClothingImageUrl = (item) => {
     console.log('이미지 URL을 찾을 수 없습니다. 사용 가능한 키들:', Object.keys(item));
     if (item.image) {
       console.log('image 객체의 키들:', Object.keys(item.image));
+    }
+    if (item.image_data) {
+      console.log('image_data 객체의 키들:', Object.keys(item.image_data));
     }
     return '/placeholder-image.svg';
   }

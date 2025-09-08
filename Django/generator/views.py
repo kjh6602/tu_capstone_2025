@@ -2,6 +2,7 @@
 import sys
 import os
 import json
+import time
 from io import BytesIO
 import base64
 
@@ -16,6 +17,7 @@ from django.http import FileResponse
 from django.core.files.base import ContentFile
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
+from django.conf import settings
 
 # ClothingGAN Lazy Loading (메모리 절약)
 generate_image = None
@@ -217,14 +219,26 @@ class GenerateImageView(APIView):
 
         # 자동 저장 옵션이 있는 경우 DB에 저장
         if data.get("save_to_collection", False):
-            # 이미지를 파일로 저장
+            # 이미지를 파일로 저장 (경로 개선)
+            import os
+            from django.core.files.storage import default_storage
+            
+            # generated_images 디렉토리 생성
+            generated_dir = os.path.join(settings.MEDIA_ROOT, 'generated_images')
+            os.makedirs(generated_dir, exist_ok=True)
+            
+            # 고유한 파일명 생성
+            timestamp = int(time.time())
+            output_filename = f"generated_images/generated_{web_seed1}_{web_seed2}_{timestamp}.png"
+            input_filename = f"generated_images/input_{web_seed1}_{web_seed2}_{timestamp}.png"
+            
             output_buffer = BytesIO()
             output_im.save(output_buffer, format='PNG')
-            output_file = ContentFile(output_buffer.getvalue(), f"generated_{web_seed1}_{web_seed2}.png")
+            output_file = ContentFile(output_buffer.getvalue(), output_filename)
             
             input_buffer = BytesIO()
             input_im.save(input_buffer, format='PNG')
-            input_file = ContentFile(input_buffer.getvalue(), f"input_{web_seed1}_{web_seed2}.png")
+            input_file = ContentFile(input_buffer.getvalue(), input_filename)
             
             # DB에 저장 - 웹에 공개된 파라미터들만 저장 (5-6개)
             generated_img = GeneratedImage.objects.create(

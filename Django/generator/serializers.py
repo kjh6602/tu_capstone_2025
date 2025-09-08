@@ -38,7 +38,10 @@ class GeneratedImageSerializer(serializers.ModelSerializer):
         if obj.image:
             request = self.context.get('request')
             if request:
-                return request.build_absolute_uri(obj.image.url)
+                # 절대 URL 생성
+                url = request.build_absolute_uri(obj.image.url)
+                print(f"[DEBUG] GeneratedImage URL: {url}")
+                return url
             return obj.image.url
         return None
     
@@ -76,12 +79,18 @@ class CollectionItemSerializer(serializers.ModelSerializer):
         if obj.image and obj.image.image:
             request = self.context.get('request')
             if request:
-                return request.build_absolute_uri(obj.image.image.url)
+                # 절대 URL 생성
+                url = request.build_absolute_uri(obj.image.image.url)
+                print(f"[DEBUG] CollectionItem image URL: {url}")
+                return url
             return obj.image.image.url
         elif obj.post_image and obj.post_image.image:
             request = self.context.get('request')
             if request:
-                return request.build_absolute_uri(obj.post_image.image.url)
+                # 절대 URL 생성
+                url = request.build_absolute_uri(obj.post_image.image.url)
+                print(f"[DEBUG] CollectionItem post_image URL: {url}")
+                return url
             return obj.post_image.image.url
         return None
 
