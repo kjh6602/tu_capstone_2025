@@ -11,7 +11,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../C
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.parsers import JSONParser, MultiPartParser, FormParser
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import status
 from django.http import FileResponse
 from django.core.files.base import ContentFile
@@ -290,9 +290,13 @@ class GenerateImageView(APIView):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class ImageCollectionListCreateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
     
     def get(self, request):
+        # 비로그인 사용자의 경우 빈 리스트 반환
+        if request.user.is_anonymous:
+            return Response([], status=status.HTTP_200_OK)
+            
         collections = ImageCollection.objects.filter(user=request.user)
         serializer = ImageCollectionSerializer(collections, many=True, context={'request': request})
         return Response(serializer.data)

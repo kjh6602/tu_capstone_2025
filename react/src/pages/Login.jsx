@@ -1,5 +1,5 @@
 import React, { useState, useContext } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import axiosInstance from "../components/axiosInstance";
 import { AuthContext } from "../contexts/AuthContext";
 
@@ -7,7 +7,11 @@ function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useContext(AuthContext);
+  
+  // 로그인 후 이동할 페이지 (ProtectedRoute에서 전달된 이전 페이지)
+  const from = location.state?.from?.pathname || "/";
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -31,7 +35,8 @@ function Login() {
           localStorage.setItem('username', username);
           localStorage.setItem('nickname', nickname);
           login(access, refresh, username, nickname);
-          navigate("/");
+          // 로그인 후 원래 접근하려던 페이지로 이동
+          navigate(from, { replace: true });
         }).catch(err => {
           alert("사용자 정보 불러오기에 실패했습니다.");
         });

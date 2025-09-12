@@ -1,17 +1,8 @@
-// 파라미터를 AI 모델용 범위로 변환하는 함수
+// 파라미터를 AI 모델용 범위로 변환하는 함수 (이제 프론트엔드에서 이미 올바른 범위 사용)
 export const convertToModelRange = (value, paramKey) => {
-  const modelRanges = {
-    c0: { min: -5, max: 5 },    // 안전한 범위로 제한
-    c1: { min: -5, max: 5 },    
-    c6: { min: -3, max: 3 }     // 더 보수적인 범위
-  };
-  
-  if (modelRanges[paramKey]) {
-    const range = modelRanges[paramKey];
-    // 0~10을 모델 범위로 선형 매핑
-    return ((value / 10) * (range.max - range.min)) + range.min;
-  }
-  return value;
+  // 프론트엔드에서 이미 AI 모델의 실제 범위를 사용하므로 변환 불필요
+  // 단순히 값을 그대로 반환
+  return parseFloat(value);
 };
 
 // 파라미터를 모델용 범위로 변환 (전체 객체)

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import ClothingGenerator from './pages/ClothingGenerator';
 import Catalog from './pages/Catalog';
@@ -21,19 +22,46 @@ function App() {
     <div>
       <Navbar />
       <Routes>
+        {/* 공개 라우트 */}
         <Route path="/" element={<Home />} />
-        <Route path="/coloring" element={<VirtualFitting />} />
         <Route path="/catalog" element={<Catalog />} />
         <Route path="/community" element={<BlogList />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/post/:id" element={<PostDetail />} />
         <Route path="/palette/:id" element={<PaletteDetail />} />
-        <Route path="/palette/edit/:id" element={<EditPalette />}/>
-        <Route path="/mypage" element={<Mypage />}/>
-        <Route path="/catalog/create" element={<CreatePalette />} />
-        <Route path="/profile/edit" element={<MypageEdit />} />
-        <Route path="/generate" element={<ClothingGenerator />} />
+        
+        {/* 보호된 라우트 - 로그인 필요 */}
+        <Route path="/generate" element={
+          <ProtectedRoute>
+            <ClothingGenerator />
+          </ProtectedRoute>
+        } />
+        <Route path="/coloring" element={
+          <ProtectedRoute>
+            <VirtualFitting />
+          </ProtectedRoute>
+        } />
+        <Route path="/palette/edit/:id" element={
+          <ProtectedRoute>
+            <EditPalette />
+          </ProtectedRoute>
+        }/>
+        <Route path="/mypage" element={
+          <ProtectedRoute>
+            <Mypage />
+          </ProtectedRoute>
+        }/>
+        <Route path="/catalog/create" element={
+          <ProtectedRoute>
+            <CreatePalette />
+          </ProtectedRoute>
+        } />
+        <Route path="/profile/edit" element={
+          <ProtectedRoute>
+            <MypageEdit />
+          </ProtectedRoute>
+        } />
         </Routes>
     </div>
   );

@@ -25,8 +25,29 @@ function Navbar() {
     <nav style={styles.navbar}>
       <Link to="/" style={{...styles.logo, fontSize: '45px'}}>SynThread</Link>
       <div style={styles.navMenu}>
-        <Link to="/generate" style={{...styles.navLink, fontSize: '22px'}}>의류 생성</Link>
-        <Link to="/coloring" style={{...styles.navLink, fontSize: '22px'}}>색상 변경</Link>
+        {isAuthenticated ? (
+          <>
+            <Link to="/generate" style={{...styles.navLink, fontSize: '22px'}}>의류 생성</Link>
+            <Link to="/coloring" style={{...styles.navLink, fontSize: '22px'}}>색상 변경</Link>
+          </>
+        ) : (
+          <>
+            <Link 
+              to="/login" 
+              state={{ from: { pathname: '/generate' } }}
+              style={{...styles.navLink, fontSize: '22px'}}
+            >
+              의류 생성
+            </Link>
+            <Link 
+              to="/login" 
+              state={{ from: { pathname: '/coloring' } }}
+              style={{...styles.navLink, fontSize: '22px'}}
+            >
+              색상 변경
+            </Link>
+          </>
+        )}
         <Link to="/catalog" style={{...styles.navLink, fontSize: '22px'}}>카탈로그</Link>
         <Link to="/community" style={{...styles.navLink, fontSize: '22px'}}>커뮤니티</Link>
       </div>

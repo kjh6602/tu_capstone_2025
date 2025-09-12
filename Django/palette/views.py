@@ -184,7 +184,7 @@ class PaletteDetailView(generics.ListAPIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 class PaletteCollectionView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
     def post(self, request, *args, **kwargs):
         # 프론트에서 { palette_id: … } 로 보냅니다.
@@ -229,6 +229,11 @@ class PaletteCollectionView(APIView):
 
     def get(self, request, *args, **kwargs):
         user = request.user
+        
+        # 비로그인 사용자의 경우 빈 리스트 반환
+        if user.is_anonymous:
+            return Response([], status=status.HTTP_200_OK)
+            
         # 사용자의 모든 컬렉션 항목을 가져옵니다.
         queryset = PaletteCollection.objects.filter(user=user)
 

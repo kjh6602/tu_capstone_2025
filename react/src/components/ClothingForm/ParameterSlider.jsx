@@ -14,28 +14,28 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
           {label}
         </label>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: 4 }}>
-          <span style={{width: 25, textAlign: 'left', fontSize: '12px', flexShrink: 0}}>0</span>
+          <span style={{width: 25, textAlign: 'left', fontSize: '12px', flexShrink: 0, fontWeight: 'bold'}}>0</span>
           <input
             type="range"
             min={0}
             max={1}
             step={0.01}
             value={value}
-            onChange={(e) => onChange(paramKey, e.target.value)}
+            onChange={(e) => onChange(paramKey, parseFloat(e.target.value))}
             style={{ 
               width: 'calc(100% - 120px)', 
               minWidth: '120px',
               flexShrink: 1
             }}
           />
-          <span style={{width: 25, textAlign: 'center', fontSize: '12px', flexShrink: 0}}>1</span>
+          <span style={{width: 25, textAlign: 'center', fontSize: '12px', flexShrink: 0, fontWeight: 'bold'}}>1</span>
           <input
             type="number"
             min={0}
             max={1}
             step={0.01}
             value={value}
-            onChange={(e) => onChange(paramKey, e.target.value)}
+            onChange={(e) => onChange(paramKey, parseFloat(e.target.value))}
             style={{ 
               width: '50px', 
               padding: '2px 4px',
@@ -44,6 +44,15 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
               flexShrink: 0
             }}
           />
+        </div>
+        <div style={{ 
+          textAlign: 'center', 
+          fontSize: '12px', 
+          color: '#666', 
+          marginTop: '4px',
+          fontWeight: 'bold'
+        }}>
+          현재 값: {value}
         </div>
       </div>
     );
@@ -73,28 +82,28 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
         {config.description}
       </p>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: 4 }}>
-        <span style={{width: 35, textAlign: 'left', fontSize: '11px', flexShrink: 0}}>{config.min}</span>
+        <span style={{width: 35, textAlign: 'left', fontSize: '11px', flexShrink: 0, fontWeight: 'bold'}}>{config.min}</span>
         <input
           type="range"
           min={config.min}
           max={config.max}
           step={config.step}
           value={value}
-          onChange={(e) => onChange(paramKey, e.target.value)}
+          onChange={(e) => onChange(paramKey, parseFloat(e.target.value))}
           style={{ 
             width: 'calc(100% - 130px)', 
             minWidth: '120px',
             flexShrink: 1
           }}
         />
-        <span style={{width: 35, textAlign: 'center', fontSize: '11px', flexShrink: 0}}>{config.max}</span>
+        <span style={{width: 35, textAlign: 'center', fontSize: '11px', flexShrink: 0, fontWeight: 'bold'}}>{config.max}</span>
         <input
           type="number"
           min={config.min}
           max={config.max}
           step={config.step}
           value={value}
-          onChange={(e) => onChange(paramKey, e.target.value)}
+          onChange={(e) => onChange(paramKey, parseFloat(e.target.value))}
           style={{ 
             width: '55px', 
             padding: '3px', 
@@ -104,6 +113,15 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
             flexShrink: 0
           }}
         />
+      </div>
+      <div style={{ 
+        textAlign: 'center', 
+        fontSize: '12px', 
+        color: '#666', 
+        marginTop: '4px',
+        fontWeight: 'bold'
+      }}>
+        현재 값: {value}
       </div>
     </div>
   );
