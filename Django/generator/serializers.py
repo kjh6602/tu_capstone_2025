@@ -30,7 +30,7 @@ class GeneratedImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = GeneratedImage
         fields = ['id', 'user', 'original_creator', 'image', 'input_image', 'image_url', 'input_image_url', 
-                 'seed1', 'seed2', 'content', 'style', 'c0', 'c1', 'c6', 'created_at']
+                 'image_type', 'seed1', 'seed2', 'content', 'style', 'c0', 'c1', 'c6', 'created_at']
         read_only_fields = ['id', 'user', 'created_at']
 
     
@@ -106,9 +106,11 @@ class ImageCollectionSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'user', 'created_at', 'updated_at']
     
     def get_image_count(self, obj):
-        return obj.items.count()
+        count = obj.items.count()
+        print(f"[DEBUG] ImageCollectionSerializer.get_image_count - 컬렉션 '{obj.name}' (ID: {obj.id}): {count}개")
+        return count
 
 class ImageCollectionCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ImageCollection
-        fields = ['name', 'description', 'is_public'] 
+        fields = ['name', 'is_public'] 

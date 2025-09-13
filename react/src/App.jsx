@@ -16,6 +16,7 @@ import MypageEdit from "./pages/MypageEdit.jsx";
 import CreatePalette from "./pages/CreatePalette.jsx";
 import PaletteDetail from "./pages/PaletteDetail.jsx";
 import EditPalette from "./pages/EditPalette.jsx";
+import ClothingCollectionDetail from "./pages/ClothingCollectionDetail.jsx";
 
 function App() {
   return (
@@ -60,6 +61,11 @@ function App() {
         <Route path="/profile/edit" element={
           <ProtectedRoute>
             <MypageEdit />
+          </ProtectedRoute>
+        } />
+        <Route path="/clothing-collection/:id" element={
+          <ProtectedRoute>
+            <ClothingCollectionDetail />
           </ProtectedRoute>
         } />
         </Routes>

@@ -205,13 +205,17 @@ export default function MyPage() {
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   console.log('이미지 파라미터 표시 - 전체 아이템:', item);
+                                  console.log('이미지 타입:', item.image_data?.image_type);
                                   
-                                  // AI 생성 이미지인 경우
-                                  if (item.image_type === 'generated' && item.image_data) {
+                                  // AI 생성 이미지인 경우만 파라미터 표시
+                                  if (item.image_type === 'generated' && item.image_data && item.image_data.image_type === 'ai_generated') {
                                     showImageParams({
                                       type: 'generated',
                                       ...item.image_data
                                     });
+                                  } else if (item.image_type === 'generated' && item.image_data && item.image_data.image_type === 'color_changed') {
+                                    // 색상변경 이미지는 파라미터 표시하지 않음
+                                    alert('색상변경 이미지는 파라미터 정보가 없습니다.');
                                   } else {
                                     showImageParams({
                                       type: 'upload',

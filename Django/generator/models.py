@@ -4,6 +4,12 @@ import json
 
 class GeneratedImage(models.Model):
     """생성된 이미지를 저장하는 모델"""
+    
+    IMAGE_TYPE_CHOICES = [
+        ('ai_generated', 'AI 생성 이미지'),
+        ('color_changed', '색상변경 이미지'),
+    ]
+    
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     original_creator = models.ForeignKey(
         settings.AUTH_USER_MODEL, 
@@ -15,6 +21,12 @@ class GeneratedImage(models.Model):
     )
     image = models.ImageField(upload_to='generated_images/')
     input_image = models.ImageField(upload_to='generated_images/inputs/', null=True, blank=True)
+    image_type = models.CharField(
+        max_length=20, 
+        choices=IMAGE_TYPE_CHOICES, 
+        default='ai_generated',
+        help_text="이미지 생성 방식"
+    )
     
     # 웹에 공개된 파라미터들만 저장 (5-6개) - 디자이너 친화적
     seed1 = models.IntegerField(default=1, help_text='기본 스타일 A (1-999999)')

@@ -129,38 +129,63 @@ const CollectionTabs = ({
                 {selectedImageCollection.name}
               </h4>
               <div style={styles.cardList}>
-                {Array.isArray(selectedImageCollection.images) && selectedImageCollection.images.map(image => (
-                  <div
-                    key={image.id}
-                    style={{
-                      ...styles.imageCard,
-                      ...(selectedImage && selectedImage.id === image.id ? styles.selectedImageCard : {})
-                    }}
-                    onClick={() => handleSelectImage(image)}
-                  >
-                    <img 
-                      src={getImageUrl(image.image_url)} 
-                      alt="Generated clothing"
-                      style={styles.cardImage}
-                      onError={handleImageError}
-                    />
-                                          <div style={styles.cardContent}>
-                      {image.parameters ? (
-                        <>
-                          <div>Style: {image.parameters.style}</div>
-                          <div>Content: {image.parameters.content}</div>
-                        </>
-                      ) : (
-                        <div>일반 이미지</div>
-                      )}
-                      {selectedImage && selectedImage.id === image.id && (
-                        <div style={{ color: '#2196F3', fontWeight: 600, marginTop: '0.25rem' }}>
-                          ✓ 선택됨
-                        </div>
-                      )}
+                {Array.isArray(selectedImageCollection.images) && selectedImageCollection.images.map((image, index) => {
+                  // 고유한 식별자 생성 (컬렉션 ID + 이미지 ID + 인덱스)
+                  const uniqueId = `${selectedImageCollection.collection_id}-${image.id}-${index}`;
+                  const isSelected = selectedImage && 
+                    selectedImage.uniqueId === uniqueId;
+                  
+                  return (
+                    <div
+                      key={uniqueId}
+                      style={{
+                        ...styles.imageCard,
+                        ...(isSelected ? styles.selectedImageCard : {})
+                      }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        // 고유 ID를 포함한 이미지 객체 생성
+                        const imageWithUniqueId = {
+                          ...image,
+                          uniqueId: uniqueId,
+                          collectionId: selectedImageCollection.collection_id
+                        };
+                        handleSelectImage(imageWithUniqueId);
+                      }}
+                    >
+                      <img 
+                        src={getImageUrl(image.image_url)} 
+                        alt="Generated clothing"
+                        style={styles.cardImage}
+                        onError={handleImageError}
+                      />
+                      <div style={styles.cardContent}>
+                        {image.parameters ? (
+                          <>
+                            <div>Style: {image.parameters.style}</div>
+                            <div>Content: {image.parameters.content}</div>
+                          </>
+                        ) : (
+                          <div>일반 이미지</div>
+                        )}
+                        {isSelected && (
+                          <div style={{ 
+                            color: '#2196F3', 
+                            fontWeight: 600, 
+                            marginTop: '0.25rem',
+                            backgroundColor: '#e3f2fd',
+                            padding: '2px 4px',
+                            borderRadius: '3px'
+                          }}>
+                            ✓ 선택됨
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           )}

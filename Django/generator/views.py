@@ -339,6 +339,18 @@ class ImageCollectionDetailView(APIView):
             return Response(return_serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
+    def patch(self, request, pk):
+        collection = self.get_object(pk, request.user)
+        if not collection:
+            return Response({'error': 'Collection not found'}, status=status.HTTP_404_NOT_FOUND)
+        
+        serializer = ImageCollectionCreateSerializer(collection, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return_serializer = ImageCollectionSerializer(collection, context={'request': request})
+            return Response(return_serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
     def delete(self, request, pk):
         collection = self.get_object(pk, request.user)
         if not collection:
@@ -470,6 +482,87 @@ class MyGeneratedImagesView(APIView):
         return Response(serializer.data)
 
 @method_decorator(csrf_exempt, name='dispatch')
+class SaveColorChangedImageToCollectionView(APIView):
+    """색상변경 결과 이미지를 컬렉션에 저장하는 API"""
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+    
+    def post(self, request):
+        try:
+            print(f"[DEBUG] SaveColorChangedImageToCollectionView - 요청 받음")
+            print(f"[DEBUG] 사용자: {request.user}")
+            print(f"[DEBUG] 요청 데이터: {request.data}")
+            print(f"[DEBUG] 파일 데이터: {list(request.FILES.keys())}")
+            
+            # 필수 데이터 검증
+            if 'image' not in request.FILES:
+                print(f"[ERROR] 이미지 파일이 없음")
+                return Response({'error': '이미지 파일이 필요합니다'}, status=status.HTTP_400_BAD_REQUEST)
+            
+            image_file = request.FILES['image']
+            print(f"[DEBUG] 이미지 파일: {image_file.name}, 크기: {image_file.size}, 타입: {image_file.content_type}")
+            
+            # 컬렉션 이름 가져오기 (기본값 설정)
+            collection_name = request.data.get('collection_name', f'색상변경_{time.strftime("%Y-%m-%d")}')
+            print(f"[DEBUG] 컬렉션 이름: {collection_name}")
+            
+            # GeneratedImage 생성 (색상변경 결과)
+            print(f"[DEBUG] GeneratedImage 생성 시작")
+            generated_image = GeneratedImage.objects.create(
+                user=request.user,
+                image=image_file,
+                image_type='color_changed',  # 색상변경 이미지로 표시
+                # 색상변경 이미지는 기본 파라미터 사용
+                seed1=1,
+                seed2=2,
+                content=0.5,
+                style=0.5,
+                c0=0.0,
+                c1=0.0,
+                c6=0.0
+            )
+            print(f"[DEBUG] GeneratedImage 생성 완료: ID {generated_image.id}")
+            
+            # 컬렉션 찾기 또는 생성
+            print(f"[DEBUG] 컬렉션 찾기/생성 시작")
+            collection, created = ImageCollection.objects.get_or_create(
+                name=collection_name,
+                user=request.user,
+                defaults={
+                    'description': '색상변경 결과 이미지',
+                    'is_public': False
+                }
+            )
+            print(f"[DEBUG] 컬렉션 처리 완료: ID {collection.id}, 새로 생성: {created}")
+            
+            # 컬렉션에 이미지 추가
+            print(f"[DEBUG] CollectionItem 생성 시작")
+            collection_item = CollectionItem.objects.create(
+                collection=collection,
+                image=generated_image,
+                order=collection.items.count()
+            )
+            print(f"[DEBUG] CollectionItem 생성 완료: ID {collection_item.id}")
+            
+            # 응답 데이터
+            response_data = {
+                'message': '색상변경 이미지가 성공적으로 저장되었습니다',
+                'collection_id': collection.id,
+                'collection_name': collection.name,
+                'image_id': generated_image.id,
+                'created_new_collection': created
+            }
+            
+            print(f"[DEBUG] 응답 데이터: {response_data}")
+            return Response(response_data, status=status.HTTP_201_CREATED)
+            
+        except Exception as e:
+            print(f"[ERROR] 저장 중 오류: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            return Response({'error': f'저장 중 오류가 발생했습니다: {str(e)}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@method_decorator(csrf_exempt, name='dispatch')
 class MyClothingCollectionsView(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -539,3 +632,56 @@ class SaveImageToMyCollectionView(APIView):
             return Response({'error': 'Image not found'}, status=status.HTTP_404_NOT_FOUND)
         except ImageCollection.DoesNotExist:
             return Response({'error': 'Collection not found'}, status=status.HTTP_404_NOT_FOUND)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class GeneratedImageDetailView(APIView):
+    """개별 생성된 이미지 조회/삭제 API"""
+    permission_classes = [IsAuthenticated]
+    
+    def get_object(self, pk, user):
+        try:
+            return GeneratedImage.objects.get(pk=pk, user=user)
+        except GeneratedImage.DoesNotExist:
+            return None
+    
+    def get(self, request, pk):
+        image = self.get_object(pk, request.user)
+        if not image:
+            return Response({'error': 'Image not found'}, status=status.HTTP_404_NOT_FOUND)
+        
+        serializer = GeneratedImageSerializer(image, context={'request': request})
+        return Response(serializer.data)
+    
+    def delete(self, request, pk):
+        image = self.get_object(pk, request.user)
+        if not image:
+            return Response({'error': 'Image not found'}, status=status.HTTP_404_NOT_FOUND)
+        
+        # 관련된 CollectionItem들도 함께 삭제
+        CollectionItem.objects.filter(image=image).delete()
+        
+        # 이미지 파일과 함께 삭제
+        image.delete()
+        
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class CollectionItemDetailView(APIView):
+    """컬렉션 아이템 삭제 API"""
+    permission_classes = [IsAuthenticated]
+    
+    def get_object(self, pk, user):
+        try:
+            return CollectionItem.objects.get(pk=pk, collection__user=user)
+        except CollectionItem.DoesNotExist:
+            return None
+    
+    def delete(self, request, pk):
+        collection_item = self.get_object(pk, request.user)
+        if not collection_item:
+            return Response({'error': 'Collection item not found'}, status=status.HTTP_404_NOT_FOUND)
+        
+        # CollectionItem 삭제 (이미지는 삭제하지 않음)
+        collection_item.delete()
+        
+        return Response(status=status.HTTP_204_NO_CONTENT)

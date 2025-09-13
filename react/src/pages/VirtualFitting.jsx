@@ -49,7 +49,19 @@ function VirtualFitting() {
 
     // 유틸리티 함수
     hexToRgb,
-    rgbToHex
+    rgbToHex,
+
+    // 저장 함수
+    handleSaveToCollection,
+    createNewCollection,
+
+    // 저장 관련 상태
+    selectedCollectionForSave,
+    setSelectedCollectionForSave,
+    showCreateCollection,
+    newCollectionName,
+    setShowCreateCollection,
+    setNewCollectionName
   } = useVirtualFitting();
 
   return (
@@ -104,11 +116,13 @@ function VirtualFitting() {
             
             <div style={virtualFittingStyles.comparisonImageContainer}>
               {imagePreview ? (
-                <img 
-                  src={imagePreview} 
-                  alt="Original" 
-                  style={virtualFittingStyles.comparisonImage}
-                />
+                <>
+                  <img 
+                    src={imagePreview} 
+                    alt="Original" 
+                    style={virtualFittingStyles.comparisonImage}
+                  />
+                </>
               ) : (
                 <div style={virtualFittingStyles.placeholderBox}>
                   <div style={virtualFittingStyles.placeholderText}>
@@ -179,22 +193,223 @@ function VirtualFitting() {
               )}
             </div>
             
-            {/* 초기화 버튼 */}
-            {resultImg && (
-              <div style={{ marginTop: '1rem' }}>
+          </div>
+        </div>
+
+        {/* 결과 컨트롤 섹션 - 변환 결과 아래 */}
+        {resultImg && (() => {
+          console.log('결과 관리 섹션 렌더링:', { 
+            resultImg: !!resultImg, 
+            imageCollections: imageCollections.length,
+            selectedCollectionForSave: selectedCollectionForSave?.name 
+          });
+          return true;
+        })() && (
+          <div style={{
+            ...virtualFittingStyles.controlsSection,
+            marginTop: '1rem',
+            backgroundColor: '#f8f9fa',
+            borderRadius: '8px',
+            padding: '1rem'
+          }}>
+            <h4 style={{
+              margin: '0 0 1rem 0',
+              fontSize: '1rem',
+              color: '#333',
+              textAlign: 'center'
+            }}>
+              결과 관리
+            </h4>
+            
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr auto',
+              gap: '1rem',
+              alignItems: 'end'
+            }}>
+              {/* 컬렉션 선택 */}
+              <div style={{ width: '100%' }}>
+                <label style={{
+                  display: 'block',
+                  marginBottom: '0.5rem',
+                  fontSize: '0.9rem',
+                  fontWeight: 500,
+                  color: '#555'
+                }}>
+                  저장할 컬렉션
+                </label>
+                
+                {/* 새 컬렉션 생성 모드 */}
+                {showCreateCollection ? (
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'end' }}>
+                    <input
+                      type="text"
+                      value={newCollectionName}
+                      onChange={(e) => setNewCollectionName(e.target.value)}
+                      placeholder="새 컬렉션 이름"
+                      style={{
+                        flex: 1,
+                        padding: '0.5rem',
+                        border: '1px solid #ddd',
+                        borderRadius: '4px',
+                        fontSize: '0.9rem',
+                        minWidth: '150px'
+                      }}
+                      onKeyPress={(e) => {
+                        if (e.key === 'Enter') {
+                          createNewCollection();
+                        }
+                      }}
+                    />
+                    <button
+                      onClick={createNewCollection}
+                      disabled={!newCollectionName.trim()}
+                      style={{
+                        padding: '0.5rem 1rem',
+                        backgroundColor: newCollectionName.trim() ? '#28a745' : '#6c757d',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: '4px',
+                        fontSize: '0.85rem',
+                        cursor: newCollectionName.trim() ? 'pointer' : 'not-allowed',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      생성
+                    </button>
+                    <button
+                      onClick={() => {
+                        setShowCreateCollection(false);
+                        setNewCollectionName('');
+                      }}
+                      style={{
+                        padding: '0.5rem 1rem',
+                        backgroundColor: '#6c757d',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: '4px',
+                        fontSize: '0.85rem',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      취소
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'end' }}>
+                    <select
+                      value={selectedCollectionForSave?.id || ''}
+                      onChange={(e) => {
+                        const collectionId = parseInt(e.target.value);
+                        const collection = imageCollections.find(col => col.id === collectionId);
+                        console.log('컬렉션 선택 변경:', { collectionId, collection, allCollections: imageCollections });
+                        setSelectedCollectionForSave(collection);
+                      }}
+                      style={{
+                        flex: 1,
+                        padding: '0.5rem',
+                        border: '1px solid #ddd',
+                        borderRadius: '4px',
+                        fontSize: '0.9rem',
+                        backgroundColor: '#fff',
+                        minWidth: '150px'
+                      }}
+                    >
+                      <option value="">컬렉션을 선택하세요</option>
+                      {imageCollections.map(collection => {
+                        // 다양한 방법으로 이미지 개수 계산
+                        const count = collection.image_count || 
+                                     collection.items?.length || 
+                                     (collection.items && Array.isArray(collection.items) ? collection.items.length : 0);
+                        
+                        return (
+                          <option key={collection.id} value={collection.id}>
+                            {collection.name} ({count}개)
+                          </option>
+                        );
+                      })}
+                    </select>
+                    <button
+                      onClick={() => setShowCreateCollection(true)}
+                      style={{
+                        padding: '0.5rem 1rem',
+                        backgroundColor: '#17a2b8',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: '4px',
+                        fontSize: '0.85rem',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      새 컬렉션
+                    </button>
+                  </div>
+                )}
+              </div>
+              
+              {/* 버튼 그룹 */}
+              <div style={{
+                display: 'flex',
+                gap: '0.5rem',
+                alignItems: 'end',
+                flexShrink: 0
+              }}>
                 <button
                   onClick={handleReset}
                   style={{
-                    ...virtualFittingStyles.loadButton,
-                    backgroundColor: '#dc3545'
+                    padding: '0.5rem 1rem',
+                    backgroundColor: '#dc3545',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '4px',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                    boxShadow: '0 2px 4px rgba(220,53,69,0.3)',
+                    transition: 'all 0.2s',
+                    minWidth: '70px'
                   }}
                 >
                   초기화
                 </button>
+                
+                <button
+                  onClick={() => {
+                    console.log('저장 버튼 클릭:', { 
+                      selectedCollectionForSave, 
+                      resultImg: !!resultImg, 
+                      selectedImage: !!selectedImage 
+                    });
+                    handleSaveToCollection();
+                  }}
+                  disabled={!selectedCollectionForSave || !resultImg}
+                  style={{
+                    padding: '0.5rem 1rem',
+                    backgroundColor: (selectedCollectionForSave && resultImg) ? '#28a745' : '#6c757d',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '4px',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    cursor: (selectedCollectionForSave && resultImg) ? 'pointer' : 'not-allowed',
+                    boxShadow: (selectedCollectionForSave && resultImg) ? '0 2px 4px rgba(40,167,69,0.3)' : '0 2px 4px rgba(108,117,125,0.3)',
+                    transition: 'all 0.2s',
+                    minWidth: '70px'
+                  }}
+                  title={
+                    !resultImg ? '변환 결과가 필요합니다' :
+                    !selectedCollectionForSave ? '컬렉션을 선택해주세요' : 
+                    '저장'
+                  }
+                >
+                  저장
+                </button>
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* 컨트롤 섹션 */}
         <div style={virtualFittingStyles.controlsSection}>
@@ -337,6 +552,7 @@ function VirtualFitting() {
                       ))}
                     </div>
                     
+                    {/* 색상 전송 버튼만 여기에 유지 */}
                     <button
                       onClick={handleTransfer}
                       disabled={transferLoading}
@@ -351,7 +567,8 @@ function VirtualFitting() {
                         fontSize: '0.95rem',
                         cursor: transferLoading ? 'not-allowed' : 'pointer',
                         boxShadow: '0 2px 4px rgba(255,153,102,0.3)',
-                        transition: 'all 0.2s'
+                        transition: 'all 0.2s',
+                        marginTop: '1rem'
                       }}
                     >
                       {transferLoading ? '전송 중...' : '색상 전송'}
