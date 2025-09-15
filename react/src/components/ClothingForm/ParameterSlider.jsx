@@ -9,12 +9,24 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
     const label = SLIDER_LABELS[paramKey] || paramKey;
     
     return (
-      <div style={{ marginBottom: '15px' }}>
-        <label style={{ display: 'block', marginBottom: 4, fontWeight: 'bold' }}>
+      <div style={{ 
+        marginBottom: '10px',
+        padding: '10px',
+        backgroundColor: '#f9f9f9',
+        border: '1px solid #e0e0e0',
+        borderRadius: '6px'
+      }}>
+        <label style={{ 
+          display: 'block', 
+          marginBottom: 8, 
+          fontWeight: 'bold',
+          color: '#333',
+          fontSize: '14px'
+        }}>
           {label}
         </label>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: 4 }}>
-          <span style={{width: 25, textAlign: 'left', fontSize: '12px', flexShrink: 0, fontWeight: 'bold'}}>0</span>
+          <span style={{width: 25, textAlign: 'left', fontSize: '12px', flexShrink: 0, fontWeight: 'bold', color: '#333'}}>0</span>
           <input
             type="range"
             min={0}
@@ -25,10 +37,16 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
             style={{ 
               width: 'calc(100% - 120px)', 
               minWidth: '120px',
-              flexShrink: 1
+              flexShrink: 1,
+              height: '6px',
+              borderRadius: '3px',
+              background: 'linear-gradient(to right, #ff543e 0%, #ff7733 100%)',
+              outline: 'none',
+              WebkitAppearance: 'none',
+              appearance: 'none'
             }}
           />
-          <span style={{width: 25, textAlign: 'center', fontSize: '12px', flexShrink: 0, fontWeight: 'bold'}}>1</span>
+          <span style={{width: 25, textAlign: 'center', fontSize: '12px', flexShrink: 0, fontWeight: 'bold', color: '#333'}}>1</span>
           <input
             type="number"
             min={0}
@@ -40,15 +58,18 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
               width: '50px', 
               padding: '2px 4px',
               borderRadius: '4px', 
-              border: '1px solid #ccc',
-              flexShrink: 0
+              border: '1px solid #ff543e',
+              flexShrink: 0,
+              backgroundColor: '#fff',
+              color: '#333',
+              textAlign: 'center'
             }}
           />
         </div>
         <div style={{ 
           textAlign: 'center', 
           fontSize: '12px', 
-          color: '#666', 
+          color: '#333', 
           marginTop: '4px',
           fontWeight: 'bold'
         }}>
@@ -60,16 +81,19 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
   
   return (
     <div style={{ 
-      marginBottom: '20px', 
-      padding: '15px', 
-      backgroundColor: '#f8f9fa', 
-      borderRadius: '8px' 
+      marginBottom: '12px', 
+      padding: '12px', 
+      backgroundColor: '#fff', 
+      borderRadius: '8px',
+      border: '1px solid #e0e0e0',
+      boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
     }}>
       <label style={{ 
         display: 'block', 
         marginBottom: 8, 
         fontWeight: 'bold', 
-        fontSize: '16px' 
+        fontSize: '16px',
+        color: '#333'
       }}>
         {config.label}
       </label>
@@ -82,7 +106,7 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
         {config.description}
       </p>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: 4 }}>
-        <span style={{width: 35, textAlign: 'left', fontSize: '11px', flexShrink: 0, fontWeight: 'bold'}}>{config.min}</span>
+        <span style={{width: 35, textAlign: 'left', fontSize: '11px', flexShrink: 0, fontWeight: 'bold', color: '#333'}}>{config.min}</span>
         <input
           type="range"
           min={config.min}
@@ -93,10 +117,16 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
           style={{ 
             width: 'calc(100% - 130px)', 
             minWidth: '120px',
-            flexShrink: 1
+            flexShrink: 1,
+            height: '6px',
+            borderRadius: '3px',
+            background: 'linear-gradient(to right, #ff543e 0%, #ff7733 100%)',
+            outline: 'none',
+            WebkitAppearance: 'none',
+            appearance: 'none'
           }}
         />
-        <span style={{width: 35, textAlign: 'center', fontSize: '11px', flexShrink: 0, fontWeight: 'bold'}}>{config.max}</span>
+        <span style={{width: 35, textAlign: 'center', fontSize: '11px', flexShrink: 0, fontWeight: 'bold', color: '#333'}}>{config.max}</span>
         <input
           type="number"
           min={config.min}
@@ -108,18 +138,25 @@ const ParameterSlider = ({ paramKey, value, onChange }) => {
             width: '55px', 
             padding: '3px', 
             borderRadius: '4px', 
-            border: '1px solid #ccc',
+            border: '1px solid #ff543e',
             fontSize: '12px',
-            flexShrink: 0
+            flexShrink: 0,
+            backgroundColor: '#fff',
+            color: '#333',
+            textAlign: 'center'
           }}
         />
       </div>
       <div style={{ 
         textAlign: 'center', 
         fontSize: '12px', 
-        color: '#666', 
+        color: '#333', 
         marginTop: '4px',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        backgroundColor: '#fff5f4',
+        padding: '4px 8px',
+        borderRadius: '4px',
+        border: '1px solid #ffe0dc'
       }}>
         현재 값: {value}
       </div>

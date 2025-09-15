@@ -63,9 +63,10 @@ const BlogList = () => {
     if (collectionId) {
       const selectedCollectionData = collections.find(c => c.id === parseInt(collectionId));
       if (selectedCollectionData && selectedCollectionData.items) {
-        // image_data에서 필요한 정보 추출
-        setCollectionImages(Array.isArray(selectedCollectionData.items) ? selectedCollectionData.items.map(item => ({
+        // image_data에서 필요한 정보 추출 (고유 ID 포함)
+        setCollectionImages(Array.isArray(selectedCollectionData.items) ? selectedCollectionData.items.map((item, index) => ({
           id: item.image_data.id,
+          uniqueId: `${selectedCollectionData.id}-${item.image_data.id}-${index}`, // 고유 ID 생성
           image: item.image_url,
           type: item.image_type
         })) : []);
@@ -75,12 +76,17 @@ const BlogList = () => {
     }
   };
 
-  const handleImageSelect = (imageId) => {
+  const handleImageSelect = (imageUniqueId, imageId) => {
     setSelectedImages(prev => {
-      const newSelected = prev.includes(imageId) 
-        ? prev.filter(id => id !== imageId)
-        : [...prev, imageId];
-      setNewPost(prevPost => ({ ...prevPost, attached_image_ids: newSelected }));
+      const newSelected = prev.includes(imageUniqueId) 
+        ? prev.filter(id => id !== imageUniqueId)
+        : [...prev, imageUniqueId];
+      // attached_image_ids에는 실제 이미지 ID를 저장
+      const actualImageIds = newSelected.map(uniqueId => {
+        const image = collectionImages.find(img => img.uniqueId === uniqueId);
+        return image ? image.id : null;
+      }).filter(id => id !== null);
+      setNewPost(prevPost => ({ ...prevPost, attached_image_ids: actualImageIds }));
       return newSelected;
     });
   };
@@ -212,15 +218,15 @@ const BlogList = () => {
                 }}>
                   {Array.isArray(collectionImages) && collectionImages.map(image => (
                     <div
-                      key={image.id}
-                      onClick={() => handleImageSelect(image.id)}
+                      key={image.uniqueId}
+                      onClick={() => handleImageSelect(image.uniqueId, image.id)}
                       style={{
                         cursor: 'pointer',
-                        border: selectedImages.includes(image.id) ? '2px solid #007bff' : '1px solid #ddd',
+                        border: selectedImages.includes(image.uniqueId) ? '2px solid #007bff' : '1px solid #ddd',
                         borderRadius: '6px',
                         overflow: 'hidden',
                         transition: 'all 0.2s',
-                        backgroundColor: selectedImages.includes(image.id) ? '#e7f3ff' : 'white',
+                        backgroundColor: selectedImages.includes(image.uniqueId) ? '#e7f3ff' : 'white',
                         position: 'relative'
                       }}
                     >
@@ -233,7 +239,7 @@ const BlogList = () => {
                           objectFit: 'cover'
                         }}
                       />
-                      {selectedImages.includes(image.id) && (
+                      {selectedImages.includes(image.uniqueId) && (
                         <div style={{
                           position: 'absolute',
                           top: '3px',

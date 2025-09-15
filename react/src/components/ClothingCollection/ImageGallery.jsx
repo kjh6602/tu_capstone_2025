@@ -41,14 +41,9 @@ export default function ImageGallery({
                         type: 'generated',
                         ...imageData
                       });
-                    } else if (imageType === 'color_changed') {
-                      alert('색상변경 이미지는 파라미터 정보가 없습니다.');
                     } else {
-                      // 기타 이미지 타입
-                      showImageParams({
-                        type: 'upload',
-                        ...imageData
-                      });
+                      // 색상변경 이미지와 커뮤니티 업로드 이미지는 파라미터 정보가 없음
+                      alert('색상변경 이미지와 커뮤니티 업로드 이미지는 파라미터 정보가 없습니다.');
                     }
                   }}
                 />

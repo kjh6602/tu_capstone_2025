@@ -7,8 +7,8 @@ import CollectionTabs from '../components/VirtualFitting/CollectionTabs';
 import { virtualFittingStyles } from '../styles/VirtualFitting';
 
 function VirtualFitting() {
-  // 사이드바 토글 상태 추가
-  const [sidebarVisible, setSidebarVisible] = useState(true);
+  // 사이드바 토글 상태 추가 (기본값: 숨김)
+  const [sidebarVisible, setSidebarVisible] = useState(false);
 
   const {
     // 상태
@@ -36,8 +36,6 @@ function VirtualFitting() {
     setEditedPalette,
 
     // 액션 함수
-    handleLoadCollection,
-    handleLoadImageCollection,
     handleSelectImageCollection,
     handleSelectImage,
     handleExtractPalette,
@@ -608,8 +606,6 @@ function VirtualFitting() {
           loading={loading}
           imageLoading={imageLoading}
           error={error}
-          handleLoadCollection={handleLoadCollection}
-          handleLoadImageCollection={handleLoadImageCollection}
           handleSelectImageCollection={handleSelectImageCollection}
           handleSelectImage={handleSelectImage}
           setSelectedPalette={setSelectedPalette}

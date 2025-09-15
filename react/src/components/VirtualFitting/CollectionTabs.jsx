@@ -11,8 +11,6 @@ const CollectionTabs = ({
   loading,
   imageLoading,
   error,
-  handleLoadCollection,
-  handleLoadImageCollection,
   handleSelectImageCollection,
   handleSelectImage,
   setSelectedPalette,
@@ -46,13 +44,6 @@ const CollectionTabs = ({
       {/* 팔레트 컬렉션 탭 */}
       {activeTab === 'palette' && (
         <>
-          <button
-            onClick={handleLoadCollection}
-            disabled={loading}
-            style={styles.loadButton}
-          >
-            {loading ? '로딩 중…' : '팔레트 컬렉션 불러오기'}
-          </button>
           {error && <p style={styles.error}>{error}</p>}
           {collections.length === 0 && !loading && (
             <p style={{ fontSize: '0.95rem', color: '#666', marginTop: 24 }}>
@@ -89,13 +80,6 @@ const CollectionTabs = ({
         <>
           {!selectedImageCollection ? (
             <>
-              <button
-                onClick={handleLoadImageCollection}
-                disabled={imageLoading}
-                style={styles.loadButton}
-              >
-                {imageLoading ? '로딩 중…' : '이미지 컬렉션 불러오기'}
-              </button>
               {error && <p style={styles.error}>{error}</p>}
               {imageCollections.length === 0 && !imageLoading && (
                 <p style={{ fontSize: '0.95rem', color: '#666', marginTop: 24 }}>

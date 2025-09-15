@@ -13,6 +13,7 @@ from .views import (
     PublicGeneratedImagesView,
     SaveImageToMyCollectionView,
     SaveColorChangedImageToCollectionView,
+    SaveAIGeneratedImageToCollectionView,
     GeneratedImageDetailView,
     CollectionItemDetailView
 )
@@ -26,6 +27,7 @@ urlpatterns = [
     path("collections/check-image/", CheckImageInCollectionView.as_view(), name="check_image_in_collection"),
     path("collections/check-upload-image/", CheckUploadImageInCollectionView.as_view(), name="check_upload_image_in_collection"),
     path("collections/save-color-changed/", SaveColorChangedImageToCollectionView.as_view(), name="save_color_changed_image"),
+    path("collections/save-ai-generated/", SaveAIGeneratedImageToCollectionView.as_view(), name="save_ai_generated_image"),
     path("my-images/", MyGeneratedImagesView.as_view(), name="my_generated_images"),
     path("my-clothing-collections/", MyClothingCollectionsView.as_view(), name="my_clothing_collections"),
     path("public-images/", PublicGeneratedImagesView.as_view(), name="public_generated_images"),

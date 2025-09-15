@@ -685,3 +685,85 @@ class CollectionItemDetailView(APIView):
         collection_item.delete()
         
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class SaveAIGeneratedImageToCollectionView(APIView):
+    """AI 생성 이미지를 컬렉션에 저장하는 API"""
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+    
+    def post(self, request):
+        try:
+            print(f"[DEBUG] SaveAIGeneratedImageToCollectionView - 요청 받음")
+            print(f"[DEBUG] 사용자: {request.user}")
+            print(f"[DEBUG] 요청 데이터: {request.data}")
+            print(f"[DEBUG] 파일 데이터: {list(request.FILES.keys())}")
+            
+            if 'image' not in request.FILES:
+                print(f"[ERROR] 이미지 파일이 없음")
+                return Response({'error': '이미지 파일이 필요합니다'}, status=status.HTTP_400_BAD_REQUEST)
+            
+            image_file = request.FILES['image']
+            print(f"[DEBUG] 이미지 파일: {image_file.name}, 크기: {image_file.size}, 타입: {image_file.content_type}")
+            
+            collection_name = request.data.get('collection_name', f'AI생성_{time.strftime("%Y-%m-%d")}')
+            print(f"[DEBUG] 컬렉션 이름: {collection_name}")
+            
+            # AI 생성 파라미터 가져오기
+            seed1 = float(request.data.get('seed1', 1))
+            seed2 = float(request.data.get('seed2', 2))
+            content = float(request.data.get('content', 0.5))
+            style = float(request.data.get('style', 0.5))
+            c0 = float(request.data.get('c0', 0.0))
+            c1 = float(request.data.get('c1', 0.0))
+            c6 = float(request.data.get('c6', 0.0))
+            
+            print(f"[DEBUG] GeneratedImage 생성 시작")
+            generated_image = GeneratedImage.objects.create(
+                user=request.user,
+                image=image_file,
+                image_type='ai_generated',  # AI 생성 이미지로 표시
+                seed1=seed1,
+                seed2=seed2,
+                content=content,
+                style=style,
+                c0=c0,
+                c1=c1,
+                c6=c6
+            )
+            print(f"[DEBUG] GeneratedImage 생성 완료: ID {generated_image.id}")
+            
+            print(f"[DEBUG] 컬렉션 찾기/생성 시작")
+            collection, created = ImageCollection.objects.get_or_create(
+                name=collection_name,
+                user=request.user,
+                defaults={
+                    'is_public': False
+                }
+            )
+            print(f"[DEBUG] 컬렉션 처리 완료: ID {collection.id}, 새로 생성: {created}")
+            
+            print(f"[DEBUG] CollectionItem 생성 시작")
+            collection_item = CollectionItem.objects.create(
+                collection=collection,
+                image=generated_image,
+                order=collection.items.count()
+            )
+            print(f"[DEBUG] CollectionItem 생성 완료: ID {collection_item.id}")
+            
+            response_data = {
+                'message': 'AI 생성 이미지가 성공적으로 저장되었습니다',
+                'collection_id': collection.id,
+                'collection_name': collection.name,
+                'image_id': generated_image.id,
+                'created_new_collection': created
+            }
+            
+            print(f"[DEBUG] 응답 데이터: {response_data}")
+            return Response(response_data, status=status.HTTP_201_CREATED)
+            
+        except Exception as e:
+            print(f"[ERROR] 저장 중 오류: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            return Response({'error': f'저장 중 오류가 발생했습니다: {str(e)}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

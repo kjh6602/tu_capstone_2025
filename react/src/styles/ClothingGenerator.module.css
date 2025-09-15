@@ -2,19 +2,19 @@
 .container {
   display: flex;
   justify-content: center;
-  padding: 40px;
+  padding: 20px;
   min-height: 100vh;
   background: #f9f9f9; /* 기존 배경색 */
-  padding-top: 100px; /* 네비게이션바와의 간격 */
+  padding-top: 80px; /* 네비게이션바와의 간격 */
 }
 
 .mainWrapper {
   display: flex;
-  gap: 60px;
+  gap: 30px;
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  padding: 0 40px;
+  padding: 0 20px;
   box-sizing: border-box;
 }
 
@@ -28,8 +28,8 @@
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 20px;
+  gap: 12px;
+  padding: 15px;
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
@@ -41,7 +41,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .panelTitle {
@@ -51,40 +51,51 @@
 
 /* 섹션 스타일 */
 .blendingSection {
-  padding: 15px;
-  background-color: #f3e5f5;
+  padding: 12px;
+  background-color: #fff8f6;
+  border: 1px solid #ffe5e0;
   border-radius: 8px;
-  margin: 15px 0;
+  margin: 8px 0;
   box-sizing: border-box;
   overflow-x: hidden;
 }
 
 .detailSection {
-  padding: 15px;
-  background-color: #e8f5e8;
+  padding: 12px;
+  background-color: #f9f9f9;
+  border: 1px solid #e0e0e0;
   border-radius: 8px;
-  margin: 15px 0;
+  margin: 8px 0;
 }
 
 .sectionTitle {
-  margin: 0 0 15px 0;
-  font-size: 16px;
+  margin: 0 0 10px 0;
+  font-size: 15px;
   font-weight: bold;
 }
 
 .blendingTitle {
-  color: #7b1fa2;
+  color: #333;
 }
 
 .detailTitle {
-  color: #388e3c;
+  color: #ff7733;
+}
+
+/* 결과 관리 섹션 */
+.resultManagement {
+  padding: 12px;
+  background-color: #fff;
+  border: 1px solid #ffe5e0;
+  border-radius: 8px;
+  margin: 8px 0;
 }
 
 /* 버튼 섹션 */
 .buttonSection {
-  margin-top: 20px;
+  margin-top: 15px;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
 }
 
@@ -154,8 +165,8 @@
   flex-basis: 55%;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 20px;
+  gap: 15px;
+  padding: 15px;
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);

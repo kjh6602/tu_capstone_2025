@@ -152,7 +152,7 @@ export default function MyPage() {
                   <div
                     key={item.collection_id}
                     className={styles.paletteCard}
-                    onClick={() => handlePaletteClick(item.collection_id)}
+                    onClick={() => handlePaletteClick(item.palette_id)}
                   >
                     {Array.isArray(item.colors) && item.colors.map((hex, idx) => (
                       <div
