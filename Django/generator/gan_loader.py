@@ -5,17 +5,18 @@ import numpy as np
 import torch
 from pathlib import Path
 
-# ClothingGAN 경로 추가
-# 이 파일(gan_loader.py)의 위치를 기준으로 ClothingGAN 폴더의 절대 경로를 계산
+# GAN 경로 추가
+# 이 파일(gan_loader.py)의 위치를 기준으로 GAN 폴더의 절대 경로를 계산
 # Django/generator/gan_loader.py -> Django/ -> tu_capstone_2025/
 current_dir = Path(__file__).parent 
 django_dir = current_dir.parent
 root_dir = django_dir.parent
-clothing_gan_path = root_dir / 'ClothingGAN'
+clothing_gan_path = root_dir / 'GAN'
 sys.path.append(str(clothing_gan_path))
+sys.path.append(str(root_dir))
 
-from ClothingGAN.models import get_instrumented_model
-from ClothingGAN.config import Config
+from GAN.models import get_instrumented_model
+from GAN.config import Config
 
 # --- 설정값 ---
 # decomposition.py 와 clothing.py 를 참조하여 설정값 구성
@@ -35,7 +36,7 @@ def get_npz_path():
     filename = f'{MODEL_NAME.lower()}-{OUTPUT_CLASS.replace(" ", "_")}_{LAYER_KEY.lower()}_ipca_c{COMPONENTS}_n{N_SAMPLES}{w_str}.npz'
     
     # clothing.py의 위치를 기준으로 cache 폴더 경로 설정
-    # 이 경로는 ClothingGAN 폴더 내에 있어야 함
+    # 이 경로는 GAN 폴더 내에 있어야 함
     cache_dir = clothing_gan_path / 'cache' / 'components'
     return cache_dir / filename
 

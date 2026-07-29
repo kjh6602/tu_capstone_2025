@@ -22,8 +22,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Django 프로젝트 복사
 COPY Django/ .
 
-# ClothingGAN 디렉토리 복사 (프로젝트 루트에서)
-COPY ClothingGAN/ ./ClothingGAN
+# GAN 디렉토리 복사 (프로젝트 루트에서)
+COPY GAN/ ./GAN
 
 # 정적 파일 디렉토리 생성
 RUN mkdir -p staticfiles media

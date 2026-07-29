@@ -53,7 +53,7 @@ services:
     volumes:
       - static_volume:/app/staticfiles
       - media_volume:/app/media  # Named Volume으로 변경
-      - ./ClothingGAN:/app/ClothingGAN  # AI 모델 접근용
+      - ./GAN:/app/GAN  # AI 모델 접근용
     networks:
       - capstone_network
     depends_on:
