@@ -81,4 +81,4 @@ npm run dev                      # http://localhost:5173 접속
 
 
 ## DEMO
-img width="873" height="460" alt="Image" src="https://github.com/user-attachments/assets/4d8065a3-115a-4f50-b906-13445dcc5107"
+![데모](https://github.com/user-attachments/assets/4d8065a3-115a-4f50-b906-13445dcc5107)
