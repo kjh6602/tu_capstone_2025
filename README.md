@@ -78,3 +78,7 @@ npm run dev                      # http://localhost:5173 접속
 ```
 
 - 처음 AI 생성 요청 시 모델 로딩으로 수십 초 걸릴 수 있음 (CPU)
+
+
+## DEMO
+img width="873" height="460" alt="Image" src="https://github.com/user-attachments/assets/4d8065a3-115a-4f50-b906-13445dcc5107"
