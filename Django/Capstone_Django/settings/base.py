@@ -5,6 +5,10 @@ Django 기본 설정 - 개발 및 프로덕션 공통
 import os
 from datetime import timedelta
 
+# 한글 Windows에서 PostgreSQL 연결 오류 메시지(CP949)로 인한
+# UnicodeDecodeError 방지 (구 settings.py에 있던 설정 이관)
+os.environ['PGCLIENTENCODING'] = 'utf-8'
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

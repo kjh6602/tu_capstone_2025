@@ -18,7 +18,7 @@ DATABASES = {
         'NAME': os.environ.get('DATABASE_NAME', 'capstone_dev'),
         'USER': os.environ.get('DATABASE_USER', 'postgres'),
         'PASSWORD': os.environ.get('DATABASE_PASSWORD', 'devpassword'),
-        'HOST': os.environ.get('DATABASE_HOST', 'db'),
+        'HOST': os.environ.get('DATABASE_HOST', 'localhost'),  # 로컬 기본값. Docker는 compose가 'db'로 덮어씀
         'PORT': os.environ.get('DATABASE_PORT', '5432'),
     }
 }
